@@ -1,0 +1,47 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 6 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+/* 🧬 SmartEntry 智能录入条（页面级入口） */
+.se-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:linear-gradient(135deg,#F0F7FF,#EAF5EE);border:1px solid #C4DCF5;border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.se-bar .se-t{font-size:12px;font-weight:500;color:var(--p-info,var(--brand2));margin-right:2px}
+.se-bar button{border:1px solid var(--p-info-bg,#D8E6F5);background:var(--white);color:var(--p-info,var(--brand2));border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .12s}
+.se-bar button:hover{background:var(--p-info,var(--brand2));color:var(--white);border-color:var(--p-info,var(--brand2))}
+.se-bar button:disabled{opacity:.45;cursor:not-allowed}
+.se-bar .se-hint{font-size:10.5px;color:var(--p-sub,var(--gray-3));margin-left:auto}
+/* 字段级 🎤 按钮（选择焦点 → 转写窗） */
+.se-fbtn{border:1px solid #D8E6F5;background:var(--p-info-bg,#EFF6FF);color:var(--p-info,var(--brand2));border-radius:7px;width:26px;height:26px;font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;padding:0}
+.se-fbtn:hover{background:var(--p-info,var(--brand2));color:var(--white)}
+/* 组件弹窗（复用 .ms-dlg 视觉，自包含） */
+.se-dlg{position:fixed;inset:0;background:rgba(30,34,40,.45);z-index:20000;display:none;align-items:center;justify-content:center}
+.se-dlg.on{display:flex}
+.se-dlg .db{background:var(--white);border-radius:14px;width:min(660px,94vw);max-height:86vh;overflow:auto;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.se-dlg .dt{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.se-dlg .dx{cursor:pointer;color:var(--p-sub,var(--gray-3));font-size:16px;border:none;background:none}
+.se-dlg .d-tip{font-size:11.5px;color:var(--p-warn,var(--amber));background:var(--p-warn-bg,#FAEEDA);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.6}
+.se-dlg .d-step{font-size:11.5px;color:var(--p-info,var(--brand2));margin:10px 0 6px;font-weight:500}
+.se-dlg textarea.se-inp,.se-dlg input.se-inp{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--p-line,var(--cream-2));border-radius:8px;font-size:12.5px;font-family:inherit}
+.se-dlg textarea.se-inp:focus,.se-dlg input.se-inp:focus{border-color:var(--p-info,var(--brand2));outline:none}
+.se-tabs{display:flex;gap:6px;margin-bottom:10px}
+.se-tabs button{border:1px solid var(--p-line,var(--cream-2));background:var(--white);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--p-sub,var(--gray-3))}
+.se-tabs button.on{background:var(--p-info,var(--brand2));color:var(--white);border-color:var(--p-info,var(--brand2))}
+/* 目标控件勾选 */
+.se-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:200px;overflow:auto;padding:2px}
+.se-pick{display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--p-line-2,#EEECE6);border-radius:8px;padding:6px 8px;cursor:pointer;background:var(--white)}
+.se-pick:hover{border-color:var(--p-info,var(--brand2))}
+.se-pick.on{background:var(--p-info-bg,#EFF6FF);border-color:var(--p-info,var(--brand2))}
+.se-pick input{width:auto;margin:0}
+.se-pick .pl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 预览表（可编辑） */
+.se-prev{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 4px}
+.se-prev th{background:var(--p-bg,#F7F6F2);color:var(--p-sub,var(--gray-3));font-weight:500;text-align:left;padding:6px 9px;border:1px solid var(--p-line,var(--cream-2))}
+.se-prev td{padding:5px 8px;border:1px solid var(--p-line-2,#EEECE6);vertical-align:middle}
+.se-prev td.lb{color:var(--p-text,#2C2C2A);white-space:nowrap;font-weight:500;width:130px}
+.se-prev input{width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--p-line,var(--cream-2));border-radius:6px;font-size:12px}
+.se-prev .empty td{color:var(--p-hint,var(--warm-gray));text-align:center;padding:14px}
+.se-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.se-msg{font-size:12px;color:var(--p-ok,#3B6D11);margin-top:8px;min-height:16px}
+.se-dlg .se-voice{background:#FAFBFA;border:1px solid var(--p-line,var(--cream-2));border-radius:8px;padding:10px;min-height:64px;font-size:13px;text-align:left;white-space:pre-wrap;line-height:1.7;margin-bottom:10px}
+.se-dlg .se-voice .ph{color:var(--p-hint,var(--warm-gray))}
+.se-dlg .se-vicon{font-size:30px;text-align:center;padding:6px 0}
+.se-rec{display:inline-block;width:10px;height:10px;border-radius:50%;background:#E24B4A;margin-right:6px;animation:sePulse 1s infinite}
+@keyframes sePulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media(max-width:720px){.se-picks{grid-template-columns:repeat(2,1fr)}.se-bar .se-hint{display:none}}

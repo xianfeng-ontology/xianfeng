@@ -1,0 +1,27 @@
+/* tokens.css — 鲜锋设计令牌（单一事实源 · #12 2026-08-16 建，小八评估定案 B 方案）
+   引用方式：portal.css / app-frame.css 顶部 @import url(tokens.css)；
+   所有经它们加载的页面自动获得变量。只放变量定义，零样式规则。 */
+:root {
+  /* ── 基础令牌（portal.css 系） ── */
+  --brand: #0f6e56; --brand-soft: #e7f8f1;
+  --ink: #1f2937; --sub: #6b7280; --line: #e5e7eb;
+  --bg: #f6f7f9; --card: #ffffff;
+  --red: #e0245e; --red-soft: #fde8ef;
+  --topbar-h: 52px; --bottombar-h: 40px;
+  /* ── app-frame 系（兼容既有引用） ── */
+  --brand2: #185fa5; --line-a: #e4e2da; --sub-a: #6b6a64; --ink-a: #2c2c2a;
+  /* ── 高频色值语义化（#12） ── */
+  --white: #ffffff; --line-2: #e5e5e5; --gray-3: #8a877e; --gray-4: #5f5e5a;
+  --red-2: #a32d2d; --success: #2e7d32; --amber: #854f0b; --amber-soft: #fde8c4;
+  --warm-gray: #b4b2a9; --cream: #f1efe8; --cream-2: #e5e2da;
+  /* ── gold 系（AI 草案/警示，2026-08-16 小八定） ── */
+  --gold-1: #fff7dc; --gold-2: #fdf3e3; --gold-3: #e8c37e; --gold-4: #c9a227; --gold-5: #8a6116; --gold-6: #fffbe9;
+  /* ── violet 系（大脑/智能，2026-08-16） ── */
+  --violet: #534ab7;
+  /* ── 系统配置/管理页语义色（2026-08-18 单项清扫·AI路由补） ── */
+  --bg-warm: #faf9f6; --ink-2: #444441; --hover-soft: #f3f7f5; --hover-soft-2: #f7fbf9;
+  --green-soft: #eaf3de; --green-deep: #3b6d11; --red-soft-2: #fcebeb; --gray-2: #cccccc;
+  --red-soft-3: #f09595; --blue-soft-2: #85b7eb;
+  /* ── 语义软色（浅色条/底，2026-08-16 老路：像背景） ── */
+  --brand2-soft: #e6f0fa; --violet-soft: #eae8f9;
+}

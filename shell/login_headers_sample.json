@@ -1,0 +1,8 @@
+{
+ "browserinfo": "Edge(151)",
+ "referer": "http://10.2.64.31:9999/login/",
+ "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0",
+ "accept": "application/json, text/plain, */*",
+ "content-type": "application/x-www-form-urlencoded",
+ "version": "2.9.4_4b6c208f37eb026950425c78f680383d"
+}

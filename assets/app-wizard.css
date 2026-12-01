@@ -1,0 +1,35 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 4 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+:root{--brand:#0f6e56;--line:var(--line-2);--sub:#888780;--bg:#f5f4f0}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:#222;font-size:13px}
+.top{display:flex;align-items:center;gap:14px;background:var(--white);padding:14px 22px;border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;font-weight:600}
+.top .sub{font-size:11.5px;color:var(--sub)}
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-block}
+.btn-p{background:var(--brand);color:var(--white)}.btn-g{background:#eef0ec;color:#444}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:860px;margin:20px auto;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:24px;min-height:520px}
+.steps{display:flex;gap:6px;margin-bottom:22px}
+.steps .st{flex:1;padding:9px;border-radius:10px;text-align:center;font-size:12px;background:#F6F5F1;color:var(--sub)}
+.steps .st.on{background:var(--brand);color:var(--white);font-weight:500}
+.sec{display:none}.sec.on{display:block}
+.tgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:14px 12px;cursor:pointer;background:var(--white);transition:border-color .15s}
+.tcard:hover{border-color:#85B7EB}
+.tcard.on{border:2px solid var(--brand);background:#F0F9F6}
+.tcard .ic{font-size:22px}
+.tcard .nm{font-weight:500;margin:6px 0 3px}
+.tcard .ds{font-size:11px;color:var(--sub);line-height:1.5}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.row label{width:90px;font-size:12.5px;color:var(--sub);flex-shrink:0}
+.row input,.row select,.row textarea{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;outline:none}
+.row textarea{resize:vertical}
+.tab-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#FAF9F6}
+.tab-row input,.tab-row select{padding:6px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;outline:none}
+.tab-row .nm{flex:1}
+.del{color:var(--red-2);cursor:pointer;border:none;background:none;font-size:13px}
+.ftr{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.hint{font-size:11.5px;color:var(--warm-gray);margin-top:6px}
+.preview{background:#F8F9FB;border:1px solid #E3E8EF;border-radius:10px;padding:12px 16px;margin-top:14px;font-size:12px;line-height:1.9}
+.preview b{color:#0C447C}

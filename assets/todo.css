@@ -1,0 +1,23 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 10 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+body{background:#F5F5F2}
+.td-wrap{max-width:1080px;margin:20px auto;padding:0 16px}
+.td-list-item{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.td-list-item:hover{background:#F7FAF7}
+.td-list-item.on{background:#E6F1FB}
+.td-li-t{font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-li-s{font-size:10.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-pending{background:#FAEEDA;color:var(--amber)}.st-approved{background:#E1F5EE;color:var(--brand)}.st-rejected{background:#FCEBEB;color:var(--red-2)}
+.st-badge{font-size:10.5px;padding:2px 10px;border-radius:12px;white-space:nowrap}
+.td-table{width:100%;border-collapse:collapse;font-size:12px}
+.td-table th{padding:8px 10px;border:1px solid #eee;background:#F8F8F6;color:var(--gray-4);text-align:left}
+.td-table td{padding:8px 10px;border:1px solid #eee}
+.td-act{padding:5px 12px;border-radius:7px;font-size:11.5px;text-decoration:none;display:inline-block}
+.td-act-go{background:var(--success);color:var(--white)}.td-act-line{border:1px solid var(--brand2);color:var(--brand2);background:none}
+.empty{padding:36px;text-align:center;color:var(--warm-gray);font-size:12.5px}
+
+/* 🔥 快捷审批（待办中心 2026-08-16） */
+.td-act-ok{background:#E1F5EE;color:var(--brand);border:1px solid #BBD8C4;margin-right:4px;cursor:pointer}
+.td-act-ok:hover{background:var(--brand);color:#fff}
+.td-act-no{background:#FCEBEB;color:var(--red-2);border:1px solid #F7C1C1;margin-right:4px;cursor:pointer}
+.td-act-no:hover{background:var(--red-2);color:#fff}

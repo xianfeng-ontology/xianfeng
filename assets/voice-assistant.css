@@ -1,0 +1,44 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 7 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+/* 🗣️ 鲜锋语音助手悬浮球 */
+.va-ball{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;z-index:390;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 6px 20px rgba(30,34,40,.22);transition:all .15s;user-select:none;border:2px solid #B9D6F2;background:linear-gradient(135deg,#F0F7FF,#EAF5EE)}
+.va-ball:hover{transform:scale(1.08)}
+.va-ball.idle{border-color:#B9D6F2}
+.va-ball.wake{border-color:#EF9F27;background:linear-gradient(135deg,#FAEEDA,#FBEAF0);animation:vaPulse 1s infinite}
+.va-ball.busy{border-color:#378ADD;animation:vaPulse .7s infinite}
+.va-ball.bad{border-color:#E24B4A;opacity:.7}
+.va-ball.off{border-color:#C9C6BC;background:#F2F0EA;opacity:.55;filter:grayscale(.65)}
+.va-ball .va-power{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border-radius:50%;border:1.5px solid #B9D6F2;background:var(--white);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.18);color:#3B6D11;line-height:1;padding:0}
+.va-ball .va-power.off{background:#FBF3EC;color:var(--red-2);border-color:#E0B4B4}
+.va-ball.off .va-power{border-color:#C9C6BC}
+@keyframes vaPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,159,39,.45)}50%{box-shadow:0 0 0 12px rgba(239,159,39,0)}}
+.va-tag{position:fixed;right:18px;bottom:78px;z-index:389;background:rgba(30,34,40,.82);color:var(--white);font-size:11px;border-radius:8px;padding:4px 10px;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .2s}
+.va-tag.on{opacity:1}
+/* 对话窗 */
+.va-panel{position:fixed;right:18px;bottom:82px;width:min(400px,94vw);background:var(--white);border-radius:14px;box-shadow:0 14px 44px rgba(30,34,40,.2);z-index:391;display:none;overflow:hidden;border:1px solid var(--p-line,var(--cream-2))}
+.va-panel.on{display:block}
+.va-panel .v-h{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(135deg,#F0F7FF,#EAF5EE);border-bottom:1px solid #D8E6F5;font-size:13px;font-weight:500;color:var(--p-info,var(--brand2))}
+.va-panel .v-h .v-st{margin-left:auto;font-size:11px;color:var(--p-sub,var(--gray-3));font-weight:400}
+.va-panel .v-body{padding:10px 12px;max-height:340px;overflow:auto;background:#FAFAF8}
+/* 对话气泡 */
+.va-msg{display:flex;gap:8px;margin:8px 0;align-items:flex-start}
+.va-msg .avatar{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--p-line-2,#EEECE6)}
+.va-msg.sys .avatar{background:var(--p-info-bg,#EFF6FF);color:var(--p-info,var(--brand2))}
+.va-msg.user .avatar{background:var(--p-ok-bg,#EAF3DE);color:var(--p-ok,#3B6D11)}
+.va-msg .bwrap{flex:1;min-width:0}
+.va-msg .bubble{background:var(--white);border:1px solid var(--p-line-2,#EEECE6);border-radius:10px 10px 10px 2px;padding:8px 11px;font-size:12.5px;line-height:1.7;color:var(--p-text,#2C2C2A);word-break:break-all}
+.va-msg.user .bubble{background:var(--p-info-bg,#EFF6FF);border-color:#C9DCF2;border-radius:10px 10px 2px 10px}
+.va-msg .t{font-size:10px;color:var(--p-hint,var(--warm-gray));margin-top:3px}
+.va-msg.interim .bubble{color:var(--p-hint,var(--warm-gray));border-style:dashed;background:var(--white)}
+.va-msg .mic-tag{font-size:10px;color:var(--p-danger,var(--red-2));font-weight:500}
+/* 聆听状态条 */
+.va-listen{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--p-warn,var(--amber));padding:6px 2px 0}
+.va-listen .dot{width:8px;height:8px;border-radius:50%;background:#E24B4A;animation:vaPulse 1s infinite}
+.va-panel .v-in{display:flex;gap:6px;margin-top:10px}
+.va-panel .v-in input{flex:1;padding:7px 10px;border:1px solid var(--p-line,var(--cream-2));border-radius:8px;font-size:12px;box-sizing:border-box}
+.va-panel .v-in button{border:none;background:var(--p-info,var(--brand2));color:var(--white);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.va-panel .v-in button#va-mic{background:var(--p-warn,#B45309)}
+.va-panel .v-in button#va-mic.on{background:var(--p-danger,var(--red-2))}
+.va-cmds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.va-cmds button{border:1px solid var(--p-line-2,#EEECE6);background:var(--white);border-radius:8px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--p-sub,var(--gray-3))}
+.va-cmds button:hover{border-color:var(--p-info,var(--brand2));color:var(--p-info,var(--brand2))}

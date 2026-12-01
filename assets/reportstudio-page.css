@@ -1,0 +1,25 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 2 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+:root { --brand:#0f6e56; --brand-deep:#0b7a53; --brand-soft:#e1f5ee; --line:#e4e2da; --sub:#6b6a64; --gold:#c9a227; --red:var(--red-2); }
+      * { box-sizing:border-box; margin:0; padding:0; }
+      body { font-family:'Segoe UI','Microsoft YaHei',sans-serif; background:#faf9f6; color:#2c2c2a; padding:20px; }
+      .head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+      .head h1 { font-size:19px; } .head span { color:var(--sub); font-size:12.5px; }
+      .card { background:var(--white); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+      .card h3 { font-size:14px; margin-bottom:10px; }
+      .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      textarea { width:100%; min-height:90px; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; font-family:ui-monospace,Consolas,monospace; resize:vertical; }
+      input[type=text], input[type=password] { padding:7px 10px; border:1px solid var(--line); border-radius:8px; font-size:12.5px; }
+      select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; font-size:12.5px; }
+      button { padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-size:12.5px; }
+      .btn-p { background:var(--brand); color:var(--white); } .btn-g { background:#f1f2f4; color:#333; } .btn-w { background:var(--gold); color:var(--white); } .btn-r { background:var(--red); color:var(--white); }
+      .hint { color:var(--sub); font-size:12px; margin-top:6px; }
+      table { width:100%; border-collapse:collapse; font-size:12.5px; }
+      th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
+      th { background:#f6f5f1; font-weight:600; }
+      .tag { display:inline-block; padding:1px 8px; border-radius:8px; font-size:11px; }
+      .tag.draft { background:#f1f2f4; color:var(--sub); } .tag.published { background:var(--brand-soft); color:var(--brand); }
+      #gridWrap { height: 460px; width: 100%; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+      .col-cfg { display:flex; gap:8px; align-items:center; font-size:12px; padding:4px 0; border-bottom:1px dashed var(--line); }
+      .col-cfg input[type=text] { width:120px; padding:4px 8px; }
+      .col-cfg select { padding:4px 8px; }

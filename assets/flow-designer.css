@@ -1,0 +1,55 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 8 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+* { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif; background:#F5F4F0; color:#2D2C29; overflow:hidden; }
+  .fd-toolbar { display:flex; align-items:center; gap:10px; height:52px; padding:0 16px; background:var(--white); border-bottom:1px solid var(--cream-2); }
+  .fd-toolbar .back { color:var(--gray-3); text-decoration:none; font-size:13px; }
+  .fd-toolbar .name { font-weight:600; font-size:14px; }
+  .fd-toolbar input[type=text] { padding:6px 10px; border:1px solid var(--line,#E0E0DC); border-radius:7px; font-size:12px; width:220px; }
+  .fd-toolbar .spacer { flex:1; }
+  .fd-toolbar button { padding:7px 14px; border:none; border-radius:8px; cursor:pointer; font-size:12px; }
+  .btn-save { background:var(--brand); color:var(--white); }
+  .btn-preview { background:#F0EFEC; color:#555; }
+  .fd-main { display:flex; height:calc(100vh - 52px); }
+  /* 左：节点库 */
+  .fd-lib { flex:0 0 180px; background:var(--white); border-right:1px solid #E8E8E5; padding:12px; overflow-y:auto; }
+  .fd-lib h4 { font-size:11px; color:var(--gray-3); margin-bottom:8px; }
+  .lib-item { padding:8px 10px; border:1px solid #E0E0DC; border-radius:8px; font-size:12px; cursor:pointer; margin-bottom:6px; background:var(--white); transition:all .15s; }
+  .lib-item:hover { border-color:var(--brand); color:var(--brand); }
+  /* 中：画布 */
+  .fd-canvas-wrap { flex:1; position:relative; background:#FAF9F6; overflow:auto; }
+  #fd-canvas { position:relative; width:1400px; height:900px; }
+  .fd-node { position:absolute; width:130px; min-height:52px; background:var(--white); border:2px solid #D8D6D0; border-radius:10px; padding:8px 10px; font-size:12px; cursor:move; box-shadow:0 1px 3px rgba(0,0,0,.06); user-select:none; z-index:2; }
+  .fd-node:hover { box-shadow:0 3px 10px rgba(0,0,0,.12); }
+  .fd-node.on { border-color:var(--brand); box-shadow:0 0 0 2px rgba(15,110,86,.15); }
+  .fd-node.start { border-style:dashed; border-color:#B7791F; background:#FDF8EF; }
+  .fd-node.condition { border-color:var(--brand2); background:#F0F5FB; }
+  .fd-node.cc { border-color:var(--gray-3); background:#F7F6F4; }
+  .fd-node.agent { border-color:#7C3AED; background:#F5F0FC; }
+  .fd-node.end { border-style:dashed; border-color:var(--red-2); background:#FDF3F3; }
+  .fd-node .n-icon { font-size:14px; }
+  .fd-node .n-name { font-weight:600; margin-top:2px; word-break:break-all; }
+  .fd-node .n-tag { font-size:9px; color:var(--warm-gray); margin-top:2px; }
+  .fd-node .n-del { position:absolute; top:-8px; right:-8px; width:18px; height:18px; border-radius:50%; background:var(--red-2); color:var(--white); border:none; font-size:11px; cursor:pointer; display:none; line-height:18px; text-align:center; }
+  .fd-node.on .n-del { display:block; }
+  .fd-node .n-plus { position:absolute; bottom:-9px; right:45%; width:20px; height:20px; border-radius:50%; background:var(--brand); color:var(--white); border:none; font-size:12px; cursor:pointer; display:none; line-height:20px; text-align:center; }
+  .fd-node.on .n-plus { display:block; }
+  .fd-node.start .n-plus, .fd-node.end .n-plus { display:none; }
+  /* 边标签 */
+  .edge-label { position:absolute; background:var(--white); border:1px solid #D8D6D0; border-radius:8px; padding:2px 8px; font-size:10px; color:#555; cursor:pointer; z-index:3; white-space:nowrap; transform:translate(-50%,-50%); }
+  .edge-label:hover { border-color:var(--brand2); color:var(--brand2); }
+  /* 右：属性面板 */
+  .fd-prop { flex:0 0 320px; background:var(--white); border-left:1px solid #E8E8E5; padding:14px; overflow-y:auto; font-size:12px; }
+  .fd-prop h4 { font-size:12px; color:var(--brand); margin-bottom:10px; border-bottom:1px solid #F0EFEC; padding-bottom:6px; }
+  .p-row { margin-bottom:10px; }
+  .p-row label { display:block; font-size:11px; color:var(--gray-3); margin-bottom:3px; }
+  .p-row input[type=text], .p-row input[type=number], .p-row select, .p-row textarea { width:100%; padding:6px 8px; border:1px solid #E0E0DC; border-radius:7px; font-size:12px; }
+  .p-row textarea { min-height:50px; resize:vertical; }
+  .p-check { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+  .p-check input { accent-color:var(--brand); }
+  .fd-tip { font-size:11px; color:var(--warm-gray); line-height:1.7; margin-top:10px; }
+  .fd-msg { font-size:11px; color:var(--brand); margin-top:6px; min-height:14px; }
+  .fd-err { color:var(--red-2) !important; }
+  /* 连线提示 */
+  .linking { cursor:crosshair; }
+  .linking .fd-node { cursor:crosshair; }

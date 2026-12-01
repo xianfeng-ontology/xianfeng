@@ -1,0 +1,3 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 1 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+body{font-family:system-ui,sans-serif;margin:0;background:var(--white);color:#222}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #EFEEE9;padding:7px 9px;text-align:left;white-space:nowrap}th{background:#F6F5F1;position:sticky;top:0;z-index:1}.tfoot td{background:#FFF8E1;font-weight:600}.b{background:#F0F9FF}.wrap td,.wrap th{white-space:normal}

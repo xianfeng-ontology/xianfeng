@@ -1,0 +1,41 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 8 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+:root{--brand:#0f6e56;--line:var(--line-2);--sub:#888780;--bg:#f5f4f0}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:#222;font-size:13px}
+.top{display:flex;align-items:center;gap:14px;background:var(--white);padding:14px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:17px;font-weight:600}
+.top .sub{font-size:11.5px;color:var(--sub)}
+.btn{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-block}
+.btn-p{background:var(--brand);color:var(--white)}.btn-g{background:#eef0ec;color:#444}
+.wrap{display:flex;gap:14px;padding:14px 22px;max-width:1500px;margin:0 auto;align-items:flex-start}
+.side{width:280px;flex-shrink:0;background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.side .hd{display:flex;padding:10px 12px;gap:8px;border-bottom:1px solid var(--line)}
+.side .hd button{flex:1;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--white);cursor:pointer;font-size:12px}
+.side .hd button.on{background:var(--brand);color:var(--white);border-color:var(--brand)}
+.side .bar{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.side .bar input{flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;outline:none}
+.side .list{max-height:calc(100vh - 180px);overflow:auto}
+.side .it{padding:10px 12px;border-bottom:1px solid #f2f1ed;cursor:pointer}
+.side .it:hover{background:#f8f7f3}
+.side .it.on{background:#e8f5ef;border-left:3px solid var(--brand)}
+.side .it .t{font-size:12.5px;font-weight:500}
+.side .it .s{font-size:11px;color:var(--sub);margin-top:2px}
+.main{flex:1;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-height:70vh}
+.main h3{font-size:14.5px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.main h3 .no{font-size:11px;color:var(--warm-gray);background:var(--cream);border-radius:8px;padding:2px 8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#F6F5F1;text-align:left;padding:7px 9px;font-weight:500;color:var(--gray-4)}
+td{padding:7px 9px;border-top:1px solid #F0EFEC}
+.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:10.5px;background:var(--cream);color:var(--gray-4)}
+.tag.form{background:#E6F1FB;color:var(--brand2)}.tag.report{background:#E1F5EE;color:var(--brand)}.tag.func{background:#EEEDFE;color:#534AB7}.tag.kanban{background:#FAEEDA;color:var(--amber)}
+.grant-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:12.5px;background:var(--white)}
+.grant-row .scope{font-size:10.5px;color:var(--gray-4);background:var(--cream);padding:1px 7px;border-radius:7px}
+.mode-w{color:var(--brand);font-weight:600}.mode-s{color:#534AB7;font-weight:600}.mode-r{color:var(--sub)}
+.add-box{background:#FAF9F6;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.add-box .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.add-box select,.add-box input{padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-size:12px;outline:none;width:100%}
+.sec{display:none}.sec.on{display:block}
+.del{color:var(--red-2);cursor:pointer;border:none;background:none;font-size:12px}
+.empty{text-align:center;padding:30px 0;color:var(--warm-gray);font-size:12px}
+.hint{font-size:11px;color:var(--warm-gray);margin-top:8px}

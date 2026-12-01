@@ -1,0 +1,40 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 4 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+:root{--bg:#F5F4EF;--card:var(--white);--line:#E7E4DC;--ink:#2B2A26;--sub:var(--gray-3);--brand:var(--brand2);--green:var(--brand);--red:var(--red-2);--orange:#C46A00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.top h1{font-size:18px;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:7px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:13px;color:var(--sub)}
+.tab.on{background:var(--brand);color:var(--white);border-color:var(--brand);font-weight:500}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h3{font-size:14px;font-weight:600;margin-bottom:10px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #F0EEE7;font-size:12px;vertical-align:middle}
+th{color:var(--sub);font-weight:500;font-size:11px}
+tr:hover td{background:#FAF9F5}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px}
+.b-pending{background:#E8F0FA;color:var(--brand2)}.b-approved{background:#E5F2E9;color:var(--brand)}.b-rejected{background:#FBE9E9;color:var(--red-2)}.b-withdrawn{background:#EFEDE6;color:var(--gray-3)}
+.ov{color:var(--red);font-weight:600}
+.btn{padding:5px 12px;border-radius:7px;border:none;cursor:pointer;font-size:12px}
+.btn-g{background:var(--green);color:var(--white)}.btn-b{background:var(--brand);color:var(--white)}.btn-r{background:#FBE9E9;color:var(--red)}.btn-o{background:#FFF4E0;color:var(--orange)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.gray{color:var(--sub)}
+.mt{margin-top:10px}
+.act-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.act-bar textarea{flex:1;min-width:160px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;font-size:12px;resize:vertical}
+.inp{padding:6px 9px;border:1px solid var(--line);border-radius:7px;font-size:12px}
+.sel{padding:6px 9px;border:1px solid var(--line);border-radius:7px;font-size:12px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;background:#FAF9F5}
+.stat b{display:block;font-size:22px;margin-top:2px}
+.stat span{font-size:11px;color:var(--sub)}
+.transfer-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msg{position:fixed;top:14px;right:14px;padding:9px 16px;border-radius:8px;font-size:12px;z-index:99;display:none}
+.msg.ok{background:#E5F2E9;color:var(--brand);display:block}
+.msg.err{background:#FBE9E9;color:var(--red-2);display:block}
+a{color:var(--brand);text-decoration:none}

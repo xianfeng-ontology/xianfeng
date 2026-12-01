@@ -1,0 +1,29 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 2 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+:root{--brand:#0f6e56;--line:#e4e2da;--sub:#6b6a64}
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:#faf9f6;color:#2c2c2a;display:flex;height:100vh}
+      .side{width:230px;background:var(--white);border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column}
+      .side h3{font-size:13px;margin-bottom:8px}
+      .side input{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-size:12px;margin-bottom:8px}
+      .tbls{flex:1;overflow:auto;font-size:12px}
+      .tbls .g{color:var(--sub);font-size:11px;margin:8px 0 4px;font-weight:500}
+      .tbls .t{padding:4px 8px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between}
+      .tbls .t:hover{background:#e1f5ee}
+      .tbls .t b{font-weight:400}.tbls .t span{color:var(--sub);font-size:10.5px}
+      .main{flex:1;display:flex;flex-direction:column;padding:14px;min-width:0}
+      .bar{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+      select,button,input{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:var(--white)}
+      button{cursor:pointer}
+      .b-pri{background:var(--brand);color:var(--white);border:none}
+      textarea{width:100%;height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical;line-height:1.6}
+      .meta{color:var(--sub);font-size:11.5px;margin:6px 0}
+      table{border-collapse:collapse;font-size:12px;background:var(--white);width:100%}
+      th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      th{background:#f6f5f1;position:sticky;top:0}
+      .wrap{flex:1;overflow:auto;border-radius:10px;border:1px solid var(--line)}
+      .err{color:var(--red-2);font-size:12.5px;margin:8px 0}
+      .hist{position:relative}
+      .hist-list{position:absolute;right:0;top:32px;background:var(--white);border:1px solid var(--line);border-radius:8px;max-height:200px;overflow:auto;z-index:9;width:280px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+      .hist-list div{padding:6px 10px;font-size:11.5px;cursor:pointer;border-bottom:1px solid var(--line);word-break:break-all}
+      .hist-list div:hover{background:#e1f5ee}

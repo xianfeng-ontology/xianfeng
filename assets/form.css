@@ -1,0 +1,141 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 10 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f5f6f8;color:#2C2C2A;padding:20px}
+.wrap{max-width:1000px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h1{font-size:17px;font-weight:500}
+.top .back{font-size:12px;color:var(--brand2);text-decoration:none}
+.card{background:var(--white);border-radius:12px;padding:20px;margin-bottom:14px;border:1px solid #E8E8E5}
+.card h2{font-size:13px;font-weight:500;color:var(--gray-4);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #F0EFEC}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+.grid>div{display:flex;flex-direction:column}
+input,select,textarea{outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--success)!important}
+.btn{background:var(--success);color:var(--white);border:none;padding:9px 22px;border-radius:8px;cursor:pointer;font-size:13px}
+.btn.gray{background:var(--cream);color:#444;margin-right:8px}
+.btn.red{background:var(--red-2)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--gray-4);font-weight:500;padding:7px 8px;border-bottom:2px solid #F0EFEC}
+td{padding:7px 8px;border-bottom:1px solid #F0EFEC}
+tr:hover{background:#FAFBFA}
+a.op{color:var(--brand2);text-decoration:none;margin-right:8px}
+a.op.red{color:var(--red-2)}
+.empty{text-align:center;color:var(--warm-gray);padding:26px;font-size:12.5px}
+.badge{display:inline-block;background:#EAF3DE;color:#3B6D11;padding:1px 8px;border-radius:10px;font-size:11px}
+/* 📋 子表 */
+.subcard{border:1px solid #E8E8E5;border-radius:10px;margin-bottom:12px;overflow:hidden;background:var(--white)}
+.sub-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#FDF8EE;border-bottom:1px solid #F0E4C8;font-size:13px;font-weight:500;color:#8A6116}
+.sub-tip{font-size:11px;color:#B08628;font-weight:400}
+.sub-wrap{overflow-x:auto;padding:4px}
+.subtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.subtable th{background:#F8F8F6;text-align:center;padding:7px 6px;border-bottom:1px solid #E8E8E5;color:var(--gray-4);font-weight:500;white-space:nowrap;font-size:12px}
+.subtable td{padding:5px 6px;border-bottom:1px solid #F0EFEC;vertical-align:middle}
+.subtable .st-no{width:34px;text-align:center;color:var(--warm-gray);font-size:12px}
+.subtable .st-op{width:44px;text-align:center}
+.st-in{width:100%;min-width:90px;padding:6px 8px;border:1px solid #E0E0DC;border-radius:7px;font-size:12.5px;background:var(--white)}
+.st-in:focus{border-color:var(--success);box-shadow:0 0 0 2px rgba(46,125,50,.12)}
+.st-calc{display:inline-block;min-width:70px;padding:6px 8px;text-align:right;color:#8A6116;font-weight:500;background:#FDF8EE;border-radius:7px;font-size:12.5px}
+.st-del{width:26px;height:26px;border:1px solid #F09595;color:var(--red-2);background:none;border-radius:6px;cursor:pointer;font-size:12px;line-height:1}
+.st-del:hover{background:var(--red-2);color:var(--white)}
+.st-add{padding:6px 16px;background:var(--success);color:var(--white);border:none;border-radius:8px;cursor:pointer;font-size:12px}
+.st-add:hover{background:#256428}
+.st-foot td{background:#FBFBF9;border-top:1px solid #F0EFEC}
+.st-sums{margin-left:16px;font-size:12px;color:var(--gray-4)}
+.st-sum{color:var(--red-2);font-weight:600;font-size:13px;margin-right:14px}
+/* 📐 子表显示模式：超高滚动 + 分页（行多不拉长表格） */
+.st-hide{display:none}
+/* 🎨 P0-1 控件显示态：运行时隐藏 / 隐藏占位 */
+.st-rt-hide{display:none!important}
+.st-ph-hide{visibility:hidden}
+.sub-scroll{overflow-x:auto;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#C9C6BC transparent}
+.sub-scroll::-webkit-scrollbar{width:8px;height:8px}
+.sub-scroll::-webkit-scrollbar-thumb{background:#C9C6BC;border-radius:4px}
+.sub-scroll::-webkit-scrollbar-track{background:transparent}
+.st-pagebar{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#FBFBF9;border-top:1px solid #F0EFEC;font-size:12px;color:var(--gray-4)}
+.st-pg-btn{padding:4px 14px;border:1px solid #E0E0DC;background:var(--white);border-radius:7px;cursor:pointer;font-size:12px;color:#444;transition:all .15s}
+.st-pg-btn:hover:not([disabled]){border-color:var(--success);color:var(--success);background:#F3F9F3}
+.st-pg-btn[disabled]{opacity:.4;cursor:not-allowed}
+.st-pg-info{color:var(--gray-3)}
+.st-pg-info b{color:var(--brand2);font-weight:600}
+/* 🎛️ 大配小·2+1 等高布局 */
+.eq-row{display:flex;gap:12px;margin-bottom:12px;align-items:stretch}
+.eq-left{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.eq-left .field{margin-bottom:0}
+.eq-right{flex:1;display:flex;min-width:0}
+.eq-right .field{flex:1;margin-bottom:0}
+.eq-right .field textarea{flex:1;min-height:76px}
+.eq-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.eq-one{margin-bottom:12px;max-width:calc(50% - 6px)}
+/* 📄 富文本 A4（合同/文档模板 · 字段套打 · 像素级打印） */
+.rt-field .field{margin-bottom:0}
+.rt-box{border:1px solid #E0E0DC;border-radius:10px;overflow:hidden;background:var(--white)}
+.rt-bar{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:6px 8px;background:#F8F8F6;border-bottom:1px solid #E8E8E5;font-size:12px}
+.rt-b{padding:3px 8px;border-radius:6px;cursor:pointer;color:#444;user-select:none;white-space:nowrap}
+.rt-b:hover{background:#E6F1FB;color:var(--brand2)}
+.rt-ph-btn{background:#FDF3E3;color:#8A6116;border:1px solid #F0E0BE}
+.rt-print{background:#EAF3DE;color:#3B6D11;border:1px solid #D5E8BC}
+.rt-sep{width:1px;height:18px;background:#E0E0DC;margin:0 3px}
+.rt-size{padding:2px 4px;border:1px solid #E0E0DC;border-radius:6px;font-size:12px;background:var(--white)}
+.rt-editor{width:100%;min-height:500px;max-height:70vh;overflow-y:auto;padding:40px 48px;outline:none;font-size:14px;line-height:1.8;color:#2C2C2A;background:repeating-linear-gradient(180deg,var(--white) 0,var(--white) 27px,#F5F6F8 27px,#F5F6F8 28px)}
+.rt-editor:focus{box-shadow:inset 0 0 0 2px rgba(46,125,50,.15)}
+.rt-editor p{margin:0 0 10px}
+.rt-editor h1{font-size:22px;margin:14px 0 10px}
+.rt-editor h2{font-size:18px;margin:12px 0 8px}
+.rt-editor h3{font-size:16px;margin:10px 0 6px}
+.rt-editor table{border-collapse:collapse;margin:8px 0}
+.rt-editor td,.rt-editor th{border:1px solid #ccc;padding:5px 9px;min-width:40px}
+.rt-ph{display:inline-block;background:#FDF3E3;color:#8A6116;border:1px dashed #D9A441;border-radius:5px;padding:0 6px;margin:0 2px;font-weight:500}
+.rt-tip{font-size:11px;color:#B08628;margin-top:4px}
+@media(max-width:760px){.rt-editor{padding:16px}}
+/* 🤖 AI 录入 + 🏷️ 编码 */
+.ai-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px;padding:10px 12px;background:linear-gradient(90deg,#FDF3E3,#FAEEDA);border:1px solid #F0E0BE;border-radius:10px}
+.ai-bar .ai-t{font-size:12px;font-weight:500;color:#8A6116;margin-right:4px}
+.ai-btn{padding:6px 14px;border:none;border-radius:8px;cursor:pointer;font-size:12px;color:var(--white);background:#B08628}
+.ai-btn:hover{background:#8A6116}
+.ai-btn.b{background:var(--brand2)}.ai-btn.b:hover{background:#14497F}
+.ai-btn.c{background:var(--success)}.ai-btn.c:hover{background:#256428}
+.ai-status{font-size:12px;color:var(--brand)}
+.codebar{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:10px 14px;background:var(--white);border:1px solid #E8E8E5;border-radius:10px}
+.code-badge{font-family:Consolas,monospace;font-size:15px;font-weight:600;color:var(--brand2);background:#E6F1FB;padding:6px 14px;border-radius:8px}
+.code-tip{font-size:11px;color:var(--warm-gray)}
+.qr-wrap{width:92px;height:92px;background:var(--white);border:1px solid #F0EFEC;border-radius:8px;padding:4px}
+.qr-wrap img,.qr-wrap canvas{display:block}
+/* 🧱 业务 APP 框架：左列表导航 + 右上页签(关注分析) + 主体表单 + 底部流转评论
+   注意：#tab-main 是 M4 多页签包装层（.biz 的直接子级），左右布局作用于 tab-main 内部 */
+.biz{display:block}
+#tab-main{display:flex;gap:14px;align-items:flex-start;min-width:0}
+.biz-side{width:250px;flex-shrink:0;background:var(--white);border:1px solid #E8E8E5;border-radius:12px;overflow:hidden;position:sticky;top:70px;max-height:calc(100vh - 90px);display:flex;flex-direction:column}
+.biz-side .bs-head{padding:12px 14px;border-bottom:1px solid #F0EFEC;font-size:12.5px;font-weight:600;color:var(--brand);display:flex;align-items:center;gap:6px}
+.biz-side .bs-filters{padding:8px 10px;border-bottom:1px solid #F0EFEC;display:flex;gap:6px;flex-wrap:wrap}
+.biz-side .bs-filters input{padding:5px 8px;border:1px solid #E0E0DC;border-radius:8px;font-size:11.5px;flex:1;min-width:80px}
+.biz-side .bs-filters select{padding:5px 6px;border:1px solid #E0E0DC;border-radius:8px;font-size:11px}
+.biz-side .bs-list{overflow-y:auto;flex:1}
+.biz-side .bs-item{padding:9px 14px;border-bottom:1px solid #F5F5F2;cursor:pointer;font-size:12px;line-height:1.5;transition:background .15s}
+.biz-side .bs-item:hover{background:#F4FAF7}
+.biz-side .bs-item.on{background:#E1F5EE;border-left:3px solid var(--brand)}
+.biz-side .bs-item .bi-t{font-weight:500;color:#2C2C2A}
+.biz-side .bs-item .bi-s{font-size:10.5px;color:var(--warm-gray)}
+.biz-side .bs-new{padding:10px;border-top:1px solid #F0EFEC}
+.biz-main{flex:1;min-width:0}
+.biz-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.biz-tab{padding:7px 16px;border-radius:20px;border:1px solid #E0E0DC;background:var(--white);font-size:12.5px;cursor:pointer;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.biz-tab:hover{border-color:var(--brand);color:var(--brand)}
+.biz-tab.active{background:var(--brand);border-color:var(--brand);color:var(--white);font-weight:500}
+.biz-tab .bt-badge{font-size:10px;background:#F0EFEC;color:#6B6A64;border-radius:10px;padding:1px 7px;font-weight:400}
+.biz-tab.active .bt-badge{background:rgba(255,255,255,.25);color:var(--white)}
+.biz-focus{margin-bottom:12px;padding:10px 14px;background:var(--white);border:1px solid #E8E8E5;border-radius:10px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.biz-focus .bf-item{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.biz-focus .bf-item b{font-size:16px;color:var(--brand);font-family:ui-monospace,Consolas,monospace}
+.biz-focus .bf-tip{font-size:11px;color:var(--warm-gray)}
+.biz-sec{display:none}
+.biz-sec.active{display:block}
+.biz-foot{margin-top:14px;padding:12px 14px;background:var(--white);border:1px solid #E8E8E5;border-radius:10px}
+.biz-foot .bf2-t{font-size:12.5px;font-weight:600;margin-bottom:8px;color:var(--brand)}
+@media(max-width:640px){#tab-main{flex-direction:column}.biz-side{width:100%;position:static;max-height:none}.biz-side .bs-list{max-height:240px}}
+@media(max-width:640px){.eq-row{flex-direction:column}.eq-two{grid-template-columns:1fr}.eq-one{max-width:none}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+/* 🖨 F9 打印合成：隐藏操作件，保留模板/批复栏/印章/二维码（一源四渲） */
+/* 🖨 S1 打印版式：页眉/页脚每页固定（fixed 打印重复）+ 单张打印 */
+.print-hd,.print-ft{display:none}

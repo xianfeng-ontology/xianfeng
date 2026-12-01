@@ -1,0 +1,28 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 1 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--p-bg);color:var(--p-text);margin:0;padding:24px}
+.wrap{max-width:1000px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--p-line-2)}
+.top h1{font-size:var(--fs-xl);margin:0;font-weight:500}
+.top .tag{font-size:var(--fs-xs);color:var(--p-sub);background:var(--p-line-2);padding:3px 10px;border-radius:var(--r-full)}
+.top a{font-size:var(--fs-sm);color:var(--p-info);text-decoration:none;margin-left:auto}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.nav a{font-size:var(--fs-sm);color:var(--p-sub);text-decoration:none;padding:5px 12px;border:1px solid var(--p-line);border-radius:var(--r-full);background:var(--p-card)}
+.nav a:hover{border-color:var(--p-primary);color:var(--p-primary)}
+.sec{background:var(--p-card);border:1px solid var(--p-line-2);border-radius:var(--r-lg);padding:20px;margin-bottom:16px}
+.sec-head{display:flex;gap:10px;margin-bottom:16px;align-items:flex-start}
+.sec-ic{font-size:20px}
+.sec-head h2{font-size:var(--fs-lg);margin:0;font-weight:500}
+.sec-head p{font-size:var(--fs-sm);color:var(--p-sub);margin:2px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cell{border:1px solid var(--p-line-2);border-radius:var(--r-md);padding:14px;background:#FBFCFB}
+.cell-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.cell-t b{font-size:var(--fs-sm);font-weight:500}
+.cell-t code{font-size:10.5px;color:var(--p-info);background:var(--p-info-bg);padding:1px 6px;border-radius:4px}
+.cp-btn{margin-left:auto;border:1px solid var(--p-line);background:var(--p-card);border-radius:6px;cursor:pointer;font-size:12px;padding:2px 8px;color:var(--p-sub);transition:all .12s}
+.cp-btn:hover{border-color:var(--p-primary);color:var(--p-primary);background:var(--white)}
+.cell-demo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:38px}
+.cell-note{font-size:var(--fs-xs);color:var(--p-hint);margin-top:10px;line-height:1.6}
+.demo-form{width:100%}
+.demo-form .inp,.demo-form .sel{width:100%;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}

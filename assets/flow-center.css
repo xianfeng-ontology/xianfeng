@@ -1,0 +1,18 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 9 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+body{background:#F5F5F2}
+.fc-wrap{max-width:1080px;margin:20px auto;padding:0 16px}
+.fc-list-item{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.fc-list-item:hover{background:#F7FAF7}
+.fc-list-item.on{background:#E6F1FB}
+.fc-li-t{font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-li-s{font-size:10.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-chain{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0}
+.fc-node{font-size:10.5px;padding:3px 9px;border-radius:10px;background:var(--cream);color:var(--gray-4)}
+.fc-arrow{color:#C9C7BF;font-size:10px}
+.fc-btn{padding:6px 16px;border-radius:8px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-block;border:none}
+.fc-go{background:var(--success);color:var(--white)}.fc-line{border:1px solid var(--brand2);color:var(--brand2);background:none}
+.rule-box{background:#FAEEDA;border-radius:10px;padding:10px 14px;font-size:11.5px;color:#8A6116;line-height:1.9;margin-bottom:12px}
+.rule-box b{color:var(--amber)}
+.fc-meta{font-size:11px;color:var(--sub);margin-bottom:8px}
+.empty{padding:36px;text-align:center;color:var(--warm-gray);font-size:12.5px}

@@ -1,0 +1,30 @@
+/* 🔒 引入平台变量令牌（2026-09-22 掘其用 · 修「弹窗/输入框/表格透明」）
+   ── 平台范式：`portal.css` 第 2 行即 `@import url(tokens.css);` ⇒ **各页 CSS 内部自引 tokens**。
+   ── 根因：本文件此前**未引 tokens**，却又使用了 --white / --red-2 等变量
+      ⇒ `background:var(--white)` 解析为空 ⇒ 输入框/表格/弹窗面板**全部透明**（L5 截图实证）。
+   ── 修法①：按平台范式补 @import（根治·变量随 tokens.css 统一维护）。
+   ── 修法②：下面 :root 里**就地兜底**本文件自用变量 —— 双保险（即使 tokens.css 加载失败也不透明）。 */
+@import url(tokens.css);
+:root{--brand:#0f6e56;--line:#e4e2da;--sub:#6b6a64;--white:#ffffff;--red-2:#b91c1c;--ink:#2c2c2a;--cream:#f6f5f1}
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:#faf9f6;color:#2c2c2a;padding:20px}
+      h1{font-size:19px;margin-bottom:4px}.sub{color:var(--sub);font-size:12.5px;margin-bottom:16px}
+      .bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+      input,select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--white)}
+      button{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px}
+      .b-pri{background:var(--brand);color:var(--white)}.b-ghost{background:#eef0ec;color:#444}
+      table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+      th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+      th{background:#f6f5f1;white-space:nowrap}
+      /* 🔧 列宽优化（2026-09-22 掘其用 · L5 像素级发现，后按 9 列结构校正）：
+         列序 = 用户名|显示名|工号|手机号|全部角色|组织·岗位|状态|双因素|操作
+         规则：短列（用户名/工号/手机号/状态/双因素）不折行且收窄；长列（角色/岗位）限宽；操作列不折行。 */
+      th:first-child,td:first-child{width:1%;white-space:nowrap}
+      th:nth-child(3),td:nth-child(3),
+      th:nth-child(4),td:nth-child(4),
+      th:nth-child(7),td:nth-child(7),
+      th:nth-child(8),td:nth-child(8){width:1%;white-space:nowrap}
+      td:nth-child(5),td:nth-child(6){max-width:300px}
+      td:last-child{white-space:nowrap}
+      .tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:11px;background:#e1f5ee;color:var(--brand)}
+      .del{color:var(--red-2)}.ok{color:var(--brand);margin-left:8px;font-size:12px}

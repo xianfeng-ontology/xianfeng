@@ -1,0 +1,26 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 11 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+body{background:var(--bg,#F5F3EE);font-family:var(--font-sans,"Microsoft YaHei");margin:0;padding:24px}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-size:18px;margin:0 0 4px}
+  .sub{color:var(--sub,var(--gray-3));font-size:12px;margin-bottom:18px;line-height:1.8}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:var(--white);border:1px solid var(--line,var(--cream-2));border-radius:10px;padding:12px 14px}
+  .stat b{font-size:20px;display:block}
+  .stat span{font-size:11px;color:var(--sub,var(--gray-3))}
+  .card{background:var(--white);border:1px solid var(--line,var(--cream-2));border-radius:10px;padding:16px;margin-bottom:14px}
+  .card h3{font-size:13px;margin:0 0 10px}
+  .search{display:flex;gap:8px;margin-bottom:10px}
+  .search input{flex:1;padding:9px 12px;border:1px solid var(--line,var(--cream-2));border-radius:8px;font-size:13px}
+  .btn{display:inline-block;padding:8px 16px;border:none;border-radius:8px;font-size:12px;cursor:pointer;background:var(--brand);color:var(--white)}
+  .btn-g{background:var(--cream);color:var(--gray-4)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line,var(--cream-2))}
+  th{color:var(--sub,var(--gray-3));font-weight:500}
+  .badge{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10px;background:var(--cream);color:var(--gray-4)}
+  .b-app{background:#FCEBEB;color:var(--red-2)}
+  .b-form{background:#E7EFF8;color:var(--brand2)}
+  .b-doc{background:#E1F5EE;color:var(--brand)}
+  .del{color:var(--red-2);cursor:pointer}
+  .back{display:inline-block;margin-top:10px;font-size:12px;color:var(--brand);text-decoration:none}
+  textarea{width:100%;padding:8px;border:1px solid var(--line,var(--cream-2));border-radius:8px;font-size:12px}

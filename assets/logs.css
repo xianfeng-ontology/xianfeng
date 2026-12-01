@@ -1,0 +1,50 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 6 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+:root{--brand:#0f6e56;--brand-soft:#E1F5EE;--line:#e4e2da;--sub:#6b6a64;--bg:#faf9f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg);color:#2c2c2a;display:flex;height:100vh;overflow:hidden}
+/* 左侧类型栏 */
+.side{width:170px;background:var(--white);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;flex-shrink:0;overflow-y:auto}
+.side .st{font-size:12px;font-weight:500;color:var(--brand);padding:0 10px 10px;letter-spacing:.3px}
+.side .si{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;font-size:12px;color:#444441;border-radius:9px;text-decoration:none;transition:background .15s}
+.side .si:hover{background:#f3f7f5;color:var(--brand)}
+.side .si.on{background:var(--brand);color:var(--white);font-weight:500}
+.side .si .ic{width:16px;text-align:center}
+.side .si .cnt{margin-left:auto;font-size:10px;background:var(--cream);color:var(--gray-4);border-radius:8px;padding:1px 7px}
+.side .si.on .cnt{background:rgba(255,255,255,.22);color:var(--white)}
+/* 主区 */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+/* 洞察条 */
+.insight{display:flex;gap:8px;padding:12px 18px;background:var(--white);border-bottom:1px solid var(--line);overflow-x:auto}
+.in-cell{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;background:var(--cream);border:1px solid transparent;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.in-cell .v{font-size:16px;font-weight:500;color:#444441}
+.in-cell .l{font-size:11px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.in-cell.g{background:var(--brand-soft)}.in-cell.g .v{color:var(--brand)}
+.in-cell.y{background:#FAEEDA}.in-cell.y .v{color:var(--amber)}
+.in-cell.r{background:#FCEBEB}.in-cell.r .v{color:var(--red-2)}
+.in-cell.b{background:#E6F1FB}.in-cell.b .v{color:var(--brand2)}
+/* 检索区 */
+.search-bar{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--white);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.search-bar input[type=text]{flex:1;min-width:200px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;outline:none;transition:border-color .2s}
+.search-bar input[type=text]:focus{border-color:var(--brand)}
+.search-bar .rg a{padding:4px 12px;border-radius:14px;border:1px solid var(--line);text-decoration:none;color:var(--sub);font-size:11.5px}
+.search-bar .rg a.on{background:var(--brand);color:var(--white);border-color:var(--brand)}
+/* 表格区 */
+.table-area{flex:1;overflow:auto;padding:14px 18px}
+.tbl-wrap{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;padding:8px 10px;background:#f6f5f1;font-weight:600;font-size:10.5px;color:var(--sub);border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+td{padding:7px 10px;border-bottom:1px solid var(--line);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:#f7fbf9}
+td code{font-size:10.5px;background:#f6f5f1;padding:1px 5px;border-radius:3px}
+.tag{padding:1px 7px;border-radius:10px;font-size:10px}
+.tag-ok{background:#E1F5EE;color:var(--brand)}.tag-warn{background:#FAEEDA;color:var(--amber)}
+.tag-err{background:#FCEBEB;color:var(--red-2)}.tag-info{background:#E6F1FB;color:var(--brand2)}
+/* 分页 */
+.pager{display:flex;align-items:center;gap:6px;padding:12px 4px;justify-content:flex-end}
+.pager a,.pager span.cur{padding:4px 12px;border-radius:8px;font-size:12px;text-decoration:none;border:1px solid var(--line);color:var(--sub)}
+.pager a:hover{border-color:var(--brand);color:var(--brand)}
+.pager span.cur{background:var(--brand);color:var(--white);border-color:var(--brand)}
+.pager .info{font-size:11.5px;color:var(--sub);margin-right:auto}
+.empty{text-align:center;padding:50px;color:var(--sub);font-size:13px}
+/* toast 自带 */

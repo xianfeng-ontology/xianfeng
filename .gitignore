@@ -1,0 +1,44 @@
+# 运行时数据 / 数据库 / 备份（禁止入库）
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+/data/
+/app/data/
+/backup/
+/uploads/
+/logs/
+*.log
+
+# 本地覆盖配置与密钥（禁止入库）
+/config/*.local.php
+/config/*.ini
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+
+# nginx/SSL 运行时证书（禁止入库）
+*.bak
+*.bak-*
+*.bak_*
+*.old
+
+# 临时文件 / 缓存 / 编辑器痕迹
+*.tmp
+*.temp
+*.swp
+*.swo
+~$*
+.DS_Store
+Thumbs.db
+/node_modules/
+/vendor/
+__pycache__/
+
+# 已剔除的损坏件与一次性脚本（沿用策元规范）
+*.corrupt-*
+/_t3p_*

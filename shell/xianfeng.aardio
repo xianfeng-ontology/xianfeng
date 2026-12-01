@@ -1,0 +1,43 @@
+// 鲜锋 · 企业工作台（aardio 客户端壳 v2）
+// 壳级全局消息通道：全局热键唤起扫码 → 页面摄像头识别 → 消息码回传壳
+import win.ui;
+import web.view;
+import key.hotkey;
+
+var winform = win.form(text="鲜锋 · 企业工作台";right=1440;bottom=900)
+winform.onClose = function(hwnd){
+    winform.close();
+}
+
+var wb = web.view(winform, {
+    // WebView2 默认拒绝摄像头权限 → 用 Chromium 参数自动放行真实摄像头（跳过权限询问）
+    startArguments = "--use-fake-ui-for-media-stream"
+});
+
+// ===== 壳级消息通道 =====
+// 页面 JS 调 window.external.reportScan(code) → 消息码回传壳
+wb.external = {
+    reportScan = function(code){
+        var t = tostring(code);
+        winform.setTitle("鲜锋 · 企业工作台 [已扫码: " + t + "]");
+        // TODO: 壳级扩展点——托盘提示/本地日志/外部设备联动
+    }
+};
+
+// WebView2 postMessage 消息接收（页面 JS chrome.webview.postMessage）
+wb.onWebMessage = function(msg){
+    // msg 为 JSON 字符串，可解析后做壳级动作（后续扩展）
+    // winform.setTitle( tostring(msg) );
+};
+
+// ===== 全局热键：Ctrl+Alt+S 唤起扫码（任何窗口焦点下都生效）=====
+var hk = key.hotkey();
+hk.reg("Ctrl","Alt","S", function(hFocusWnd){
+    winform.setForeground();           // 唤起窗口
+    wb.eval("window.XFScan && XFScan.open();");   // 通知页面开摄像头扫码
+});
+
+wb.go("http://127.0.0.1:8080");
+
+winform.show();
+win.loopMessage();

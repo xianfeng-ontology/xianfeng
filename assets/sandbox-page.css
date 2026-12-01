@@ -1,0 +1,30 @@
+/* 🔒 引入平台设计令牌（2026-09-22 掘其用 · 平台级修复：本文件用到 2 个 tokens.css 变量但未引入 ⇒ 变量缺失致背景/颜色异常）。依据 tokens.css 头注的既有引用范式。 */
+@import url(tokens.css);
+:root { --brand:#0f6e56; --brand-soft:#e1f5ee; --line:#e4e2da; --sub:#6b6a64; --amber:#b45309; --amber-soft:#fef3c7; --red:var(--red-2); }
+      * { box-sizing:border-box; margin:0; padding:0; }
+      body { font-family:'Segoe UI','Microsoft YaHei',sans-serif; background:#faf9f6; color:#2c2c2a; padding:20px; }
+      .head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+      .head h1 { font-size:19px; } .head span { color:var(--sub); font-size:12.5px; }
+      .card { background:var(--white); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+      .card h3 { font-size:14px; margin-bottom:10px; }
+      textarea { width:100%; min-height:80px; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; font-family:ui-monospace,Consolas,monospace; resize:vertical; }
+      input[type=text] { width:240px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; font-size:12.5px; }
+      select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; font-size:12.5px; }
+      button { padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-size:12.5px; }
+      .btn-p { background:var(--brand); color:var(--white); } .btn-g { background:#f1f2f4; color:#333; } .btn-w { background:var(--amber); color:var(--white); } .btn-r { background:var(--red); color:var(--white); }
+      .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      .hint { color:var(--sub); font-size:12px; margin-top:6px; }
+      table { width:100%; border-collapse:collapse; font-size:12.5px; }
+      th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
+      th { background:#f6f5f1; font-weight:600; }
+      .tag { display:inline-block; padding:1px 8px; border-radius:8px; font-size:11px; }
+      .tag.dev { background:#f1f2f4; color:var(--sub); } .tag.tested { background:var(--brand-soft); color:var(--brand); }
+      .tag.verified { background:var(--amber-soft); color:var(--amber); } .tag.promoted { background:#eaf3de; color:#3b6d11; }
+      .tag.rolled_back { background:#fcebeb; color:var(--red); }
+      .flow { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+      .flow .s { font-size:11.5px; padding:4px 12px; border-radius:14px; background:#f1f2f4; color:var(--sub); }
+      .flow .s.on { background:var(--brand); color:var(--white); }
+      .envbar { display:flex; gap:10px; margin-bottom:12px; }
+      .env { flex:1; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12px; }
+      .env b { display:block; font-size:13px; margin-bottom:4px; }
+      .env.prod { border-color:var(--brand); background:var(--brand-soft); }
