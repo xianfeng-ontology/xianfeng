@@ -34,43 +34,44 @@ require_once __DIR__ . '/app/Services/SuperviseService.php';
 require_once __DIR__ . '/app/Services/ExternalInboxService.php';
 require_once __DIR__ . '/app/Services/QueryStudioService.php';
 
-/* 动态引擎地址：按访问协议+Host 推导（http 8080/8082/8083，https 8443/8442/8441）
- * HTTPS 访问（如 https://10.2.64.58:8443）→ 引擎也用 https（摄像头等安全 API 可用） */
+/* 入口协议判定：dev 互访固定 10.2.16.x:8080；浏览器侧按入口协议选 8080/8443 */
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 8443
     || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
 $entryHost = (string) parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1'), PHP_URL_HOST);
 $entryHost = $entryHost !== '' ? $entryHost : '127.0.0.1';
-/* ===== 三平台环境配置（服务器配置文件 platforms.ini，默认 http；勿在前端改） ===== */
+/* ===== 引擎地址：dev profile 走 10.2.16.0/24 HTTP:8080；生产保持原有口径 ===== */
 $PLATFORMS = [];
-$platformsIni = 'D:/wnmp/config/platforms.ini';
-if (is_file($platformsIni) && ($pcfg = parse_ini_file($platformsIni, true))) {
-    $proto = strtolower((string) ($pcfg['global']['protocol'] ?? 'http')) === 'https' ? 'https' : 'http';
+$engineProfile = strtolower((string) (getenv('XF_ENGINE_PROFILE') ?: 'prod'));
+$platformsIni = (string) (getenv('XF_PLATFORMS_INI') ?: 'D:/wnmp/config/platforms.ini');
+if ($engineProfile === 'dev' && is_file($platformsIni) && ($pcfg = parse_ini_file($platformsIni, true))) {
     foreach (['xianfeng', 'zhiwei', 'ceyuan', 'zhushi', 'lingcui'] as $pk) {
-        if (isset($pcfg[$pk])) {
-            $ph = (string) ($pcfg[$pk]['host'] ?? '127.0.0.1');
-            $hp = (int) ($pcfg[$pk]['http_port'] ?? 0);
-            $sp = (int) ($pcfg[$pk]['https_port'] ?? 0);
-            if ($hp > 0 || $sp > 0) {
-                $PLATFORMS[$pk] = ['host' => $ph, 'http_port' => $hp, 'https_port' => $sp,
-                    'port' => $proto === 'https' ? $sp : $hp, 'proto' => $proto,
-                    'base' => $proto . '://' . $ph . ':' . ($proto === 'https' ? $sp : $hp)];
-            }
+        if (!isset($pcfg[$pk])) { continue; }
+        $ph = trim((string) ($pcfg[$pk]['host'] ?? ''));
+        if ($ph === '') { continue; }   // 未部署引擎（如灵萃）不产生 http://:8080 假地址
+        $hp = (int) ($pcfg[$pk]['http_port'] ?? 0);
+        $sp = (int) ($pcfg[$pk]['https_port'] ?? 0);
+        if ($hp > 0 || $sp > 0) {
+            $PLATFORMS[$pk] = ['host' => $ph, 'http_port' => $hp, 'https_port' => $sp,
+                'port' => $hp, 'proto' => 'http', 'base' => 'http://' . $ph . ':' . $hp];
         }
     }
 }
-foreach (['xianfeng', 'zhiwei', 'ceyuan'] as $pk) {
+foreach (['xianfeng', 'zhiwei', 'ceyuan', 'zhushi', 'lingcui'] as $pk) {
     if (empty($PLATFORMS[$pk])) {
-        $def = ['xianfeng' => 8080, 'zhiwei' => 8082, 'ceyuan' => 8083][$pk];
+        $def = ['xianfeng' => 8080, 'zhiwei' => 8082, 'ceyuan' => 8083, 'zhushi' => 8084, 'lingcui' => 8085][$pk];
         $PLATFORMS[$pk] = ['host' => '127.0.0.1', 'http_port' => $def, 'https_port' => $def + 440, 'port' => $def, 'proto' => 'http', 'base' => 'http://127.0.0.1:' . $def];
     }
 }
-/* 浏览器地址：协议跟随入口（防混合内容），端口按入口协议从配置选 */
-$ENGINES = [
-    'zhiwei' => ($isHttps ? 'https' : 'http') . '://' . $entryHost . ':' . ($isHttps ? $PLATFORMS['zhiwei']['https_port'] : $PLATFORMS['zhiwei']['http_port']),
-    'ceyuan' => ($isHttps ? 'https' : 'http') . '://' . $entryHost . ':' . ($isHttps ? $PLATFORMS['ceyuan']['https_port'] : $PLATFORMS['ceyuan']['http_port']),
-];
-/* 服务端内部调用引擎地址（平台配置 base + 签名鉴权，默认 http 回环） */
+/* 浏览器地址：协议跟随入口；dev 用对端 host（10.2.16.x）+ 8080/8443，避免多引擎挤在同一入口 */
+$ENGINES = [];
+foreach (['zhiwei', 'ceyuan'] as $pk) {
+    $p = $PLATFORMS[$pk];
+    $host = $engineProfile === 'dev' ? $p['host'] : $entryHost;
+    $port = $isHttps ? ((int) ($p['https_port'] ?? 0) ?: 8443) : ((int) ($p['http_port'] ?? 0) ?: 8080);
+    $ENGINES[$pk] = ($isHttps ? 'https' : 'http') . '://' . $host . ':' . $port;
+}
+/* 服务端内部调用（签名 API）：固定 platforms.ini 的 http://10.2.16.x:8080，不走 SSL */
 $ENGINE_INTERNAL = ['zhiwei' => $PLATFORMS['zhiwei']['base'], 'ceyuan' => $PLATFORMS['ceyuan']['base']];
 
 $DB = null;

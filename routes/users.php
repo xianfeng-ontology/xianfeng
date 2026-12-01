@@ -385,17 +385,23 @@ if ($path === '/api/apps') {
         $aRoles = array_map('trim', explode(',', (string) ($a['roles'] ?? '')));
         // 多角色匹配：任一角色命中 或 roles=*（所有人）
         if ((string) ($a['roles'] ?? '') === '*' || array_intersect($myRoles, $aRoles)) {
-            // 引擎 URL 动态化：按访问协议+Host 推导（http→8080系 / https→844x系）
+            // 引擎 URL 动态化：dev 走 10.2.16.x:8080/8443；生产沿用 entryHost
             $url = (string) ($a['url'] ?? '');
-            if ($isHttps) {
-                $url = str_replace(
-                    ['http://127.0.0.1:8082', 'http://127.0.0.1:8083'],
-                    ['https://' . $entryHost . ':8442', 'https://' . $entryHost . ':8441'],
-                    $url
-                );
-            } else {
-                $url = str_replace('127.0.0.1', $entryHost, $url);
+            $legacyUrls = [
+                'zhiwei' => 'http://127.0.0.1:8082',
+                'ceyuan' => 'http://127.0.0.1:8083',
+                'zhushi' => 'http://127.0.0.1:8084',
+            ];
+            $proto = $isHttps ? 'https' : 'http';
+            $engineUrlMap = [];
+            foreach ($legacyUrls as $pk => $legacyUrl) {
+                $p = $PLATFORMS[$pk];
+                $host = $engineProfile === 'dev' ? $p['host'] : $entryHost;
+                $port = $isHttps ? ((int) ($p['https_port'] ?? 0) ?: 8443) : ((int) ($p['http_port'] ?? 0) ?: 8080);
+                $engineUrlMap[$legacyUrl] = $proto . '://' . $host . ':' . $port;
             }
+            $url = str_replace(array_keys($engineUrlMap), array_values($engineUrlMap), $url);
+            if (!$isHttps) { $url = str_replace('127.0.0.1', $entryHost, $url); }
             /* 角标计数（按 APP code）：待办/流程中心 = 我的流程待办（2026-08-27 编码治理 v2：2+2 码） */
             $todoCount = 0;
             if (($a['code'] ?? '') === 'BD01' || ($a['code'] ?? '') === 'BL01') {

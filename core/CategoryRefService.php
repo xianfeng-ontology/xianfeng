@@ -49,12 +49,10 @@ final class CategoryRefService
         static $base = null;
         if ($base !== null) { return $base; }
         try {
-            $f = dirname(__DIR__, 1) . '/config/engines.php';
-            $cfg = is_file($f) ? (require $f) : [];
-            $b = (string) ($cfg['peers']['ceyuan'] ?? '');
-            $base = $b !== '' ? rtrim($b, '/') : 'http://127.0.0.1:8083';
+            require_once __DIR__ . '/EnginePeer.php';
+            $base = EnginePeer::base('ceyuan');
         } catch (Throwable $e) {
-            $base = 'http://127.0.0.1:8083';   /* 配置不可读时退回默认（不阻塞业务） */
+            $base = '';   /* 配置不可读时不阻塞业务，调用方按失败降级 */
         }
         return $base;
     }

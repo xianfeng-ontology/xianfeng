@@ -105,7 +105,9 @@ if ($path === '/api/sysconfig' && $method === 'POST') {
                 'model_embedding' => Config::get('ai_engine_model_embedding', 'auto'),
             ];
             $body = json_encode($d, JSON_UNESCAPED_UNICODE);
-            $ch = curl_init('http://127.0.0.1:8082/api/v1/ai-config');
+            $syncBase = $ENGINE_INTERNAL['zhiwei'] ?? '';
+            if ($syncBase === '') { json_out(['ok' => false, 'error' => '智味互访地址未配置']); }
+            $ch = curl_init($syncBase . '/api/v1/ai-config');
             $h = ['Content-Type: application/json'];
             foreach (EngineAuth::signHeaders('POST', '/api/v1/ai-config', $body) as $hk => $hv) { $h[] = "$hk: $hv"; }
             curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $h, CURLOPT_TIMEOUT => 15]);

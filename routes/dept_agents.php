@@ -7,6 +7,7 @@
    GET  /api/dept/tasks       → 代理策元 编排台账（/api/agent/orchestrate/list）
    鉴权：鲜锋登录 + 双通道（会话 Cookie 透传 / EngineAuth 签名） */
 require_once __DIR__ . '/../core/EngineAuth.php';
+require_once __DIR__ . '/../core/EnginePeer.php';
 
 if (str_starts_with($path, '/api/dept/')) {
     $me = currentUser();
@@ -25,7 +26,7 @@ if (str_starts_with($path, '/api/dept/')) {
     /* ⚠️ 不转发 Cookie：两引擎共享 PHPSESSID 存储，转发会让策元请求等本请求的 session 文件锁（P0-2 同款）；
        只走 EngineAuth 机器身份（策元 /api/onto 已开双通道）。 */
     foreach (EngineAuth::signHeaders($m, $target, $body) as $hk => $hv) { $headers[] = "$hk: $hv"; }
-    $url = 'http://127.0.0.1:8083' . $target . ($path === '/api/dept/tasks' ? '?limit=30' : '');
+    $url = EnginePeer::url('ceyuan', $target) . ($path === '/api/dept/tasks' ? '?limit=30' : '');
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,

@@ -155,7 +155,7 @@ $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     <?php else: ?>
       <span class="err">❌ 本体引用暂不可用</span>
       <span class="sub">· <?= $h($health['error']) ?></span>
-      <div class="sub" style="margin-top:6px">👉 指引：请确认策元（8083）在运行且 `config/engines.php` 的 `peers.ceyuan` 地址正确。本页不会阻塞——策元恢复后刷新即可。</div>
+      <div class="sub" style="margin-top:6px">👉 指引：请确认策元（<code><?= $h($health['base'] ?? '') ?></code>）在运行且 `config/engines.php` 的 `peers.ceyuan` 地址正确。本页不会阻塞——策元恢复后刷新即可。</div>
     <?php endif; ?>
   </div>
 
@@ -197,7 +197,7 @@ $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
         <span>原因：策元不可达或未授权</span>
         <div class="guide">
           <b>可以这样处理：</b><br>
-          1. 确认策元服务在运行（端口 8083）<br>
+          1. 确认策元服务在运行（<code><?= $h($health['base'] ?? '') ?></code>）<br>
           2. 确认 <code>config/engines.php</code> → <code>peers.ceyuan</code> 地址正确<br>
           3. 确认三引擎 <code>secret</code> 一致（签名鉴权）<br>
           4. 修复后刷新本页即可

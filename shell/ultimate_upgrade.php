@@ -111,8 +111,12 @@ $r[]=sprintf('P19 ✅ 磁盘: db=%dKB wal=%dKB shm=%dKB', round($dbSize/1024), r
 
 // 20. 引擎连接状态
 $status = [];
-foreach (['xianfeng'=>'127.0.0.1:8082','ceyuan'=>'127.0.0.1:8083'] as $eng=>$addr) {
-    $fp = @fsockopen('127.0.0.1', (int)explode(':',$addr)[1], $errno, $errstr, 1);
+require_once __DIR__ . '/../core/EnginePeer.php';
+foreach (['xianfeng'=>'鲜锋','ceyuan'=>'策元','zhiwei'=>'智味','zhushi'=>'铸实'] as $eng=>$label) {
+    $base = EnginePeer::base($eng);
+    $host = $base !== '' ? (string) parse_url($base, PHP_URL_HOST) : '';
+    $port = $base !== '' ? (int) parse_url($base, PHP_URL_PORT) : 0;
+    $fp = ($host !== '' && $port > 0) ? @fsockopen($host, $port, $errno, $errstr, 1) : false;
     $status[$eng] = $fp ? 'online' : 'offline';
     if ($fp) fclose($fp);
 }

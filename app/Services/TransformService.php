@@ -9,6 +9,8 @@
       `Fatal error: Cannot redeclare class TransformService`（平台级治本）。 */
 if (class_exists('TransformService', false)) { return; }
 
+require_once dirname(__DIR__, 2) . '/core/EnginePeer.php';
+
 
 class TransformService
 {
@@ -112,7 +114,9 @@ class TransformService
             ];
         }
         $body = json_encode(['items' => $clean], JSON_UNESCAPED_UNICODE);
-        $ch = curl_init('http://127.0.0.1:8082/api/v1/plm/materials/batch-import');
+        $zhiweiImport = EnginePeer::url('zhiwei', '/api/v1/plm/materials/batch-import');
+        if ($zhiweiImport === '') { return ['ok' => false, 'error' => '智味互访地址未配置']; }
+        $ch = curl_init($zhiweiImport);
         $sigLines = [];
         foreach (EngineAuth::signHeaders('POST', '/api/v1/plm/materials/batch-import', $body) as $hk => $hv) {
             $sigLines[] = $hk . ': ' . $hv;
