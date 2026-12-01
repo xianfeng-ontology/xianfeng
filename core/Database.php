@@ -11,6 +11,8 @@
    PHP 会编译期提前声明本文件的 class Database，若守卫先 return，
    则守卫之后的 require 永远不执行（坑）。故 DataSource 加载放在守卫前。 */
 if (!class_exists('DataSource', false)) { require __DIR__ . '/DataSource.php'; }
+/* PG 方言兼容层：仅 pgsql 模式实际使用；sqlite 模式下加载也不产生任何行为变化。 */
+if (!class_exists('PgCompatPDO', false)) { require __DIR__ . '/PgCompat.php'; }
 
 if (class_exists('Database', false)) { return; }
 
@@ -74,7 +76,14 @@ class Database
             throw new RuntimeException('[Database] XF_DB_DRIVER=pgsql 但 XF_PG_PASS 未设置（密码只走环境变量，禁止写死）');
         }
         error_log('[Database] 连接正式环境 ' . DataSource::label());
-        $pdo = new PDO(DataSource::pgDsn(), DataSource::pgUser(), DataSource::pgPass(), DataSource::options());
+        $dsn = DataSource::pgDsn();
+        $user = DataSource::pgUser();
+        $pass = DataSource::pgPass();
+        $opts = DataSource::options();
+        // 方言改写只在 PG 模式挂上；SQLite 仍走原生 PDO（零影响）
+        $pdo = class_exists('PgCompatPDO', false)
+            ? new PgCompatPDO($dsn, $user, $pass, $opts)
+            : new PDO($dsn, $user, $pass, $opts);
         $pdo->exec("SET client_encoding = 'UTF8'");
         self::$pdo = $pdo;
         // 不调用 migrate()：pg 表结构以迁移脚本为准

@@ -71,7 +71,7 @@ class RelationEngine
         $st = $pdo->query(
             "SELECT m.entity_code e, m.domain, COUNT(*) cnt, SUM(m.use_count) ucnt FROM meta_capability m
              WHERE m.entity_code!='' AND NOT EXISTS(SELECT 1 FROM app_defs a WHERE a.entity=m.entity_code AND a.enabled=1)
-             GROUP BY m.entity_code HAVING cnt>=1 ORDER BY ucnt DESC LIMIT 5"
+             GROUP BY m.entity_code, m.domain HAVING cnt>=1 ORDER BY ucnt DESC LIMIT 5"
         );
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $suggestions[] = [
