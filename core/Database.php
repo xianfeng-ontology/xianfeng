@@ -7,6 +7,11 @@
 /* 🔒 类存在守卫（2026-09-22 掘其用 · 方案 B2）：让本文件【幂等加载】
    —— 无论被 require / require_once、从何处加载，重复加载都不再触发
       `Fatal error: Cannot redeclare class Database`（平台级治本）。 */
+/* 数据源配置中心（env 唯一入口）——必须在 Database 守卫之前加载：
+   PHP 会编译期提前声明本文件的 class Database，若守卫先 return，
+   则守卫之后的 require 永远不执行（坑）。故 DataSource 加载放在守卫前。 */
+if (!class_exists('DataSource', false)) { require __DIR__ . '/DataSource.php'; }
+
 if (class_exists('Database', false)) { return; }
 
 
@@ -18,6 +23,13 @@ class Database
     public static function pdo(): PDO
     {
         if (self::$pdo === null) {
+            /* ═══ 2026-12-01 老路拍板：pgsql 正式 / sqlite 测试，连接信息只走 env ═══
+               默认 XF_DB_DRIVER=sqlite ⇒ 下面原有逻辑一字不改（零影响）。
+               显式 XF_DB_DRIVER=pgsql ⇒ 连服务器 pgsql（127 表已由迁移脚本建立）。
+               配置见 core/DataSource.php（禁止写死 host/user/pass）。 */
+            if (class_exists('DataSource', false) && DataSource::isPg()) {
+                return self::pgPdo();
+            }
             /* 🔧 2026-09-24 掘其用 · P0 修复（克隆未收敛）：
                ── 根因：本行原为硬编码 '/../data/ceyuan.db'（三引擎逐字相同）
                   ⇒ 鲜锋/智味实际连的是【自己目录下的 ceyuan 副本】，各自的"正库"
@@ -47,6 +59,25 @@ class Database
             self::$pdo->exec('PRAGMA busy_timeout = 10000');
             self::migrate();
         }
+        return self::$pdo;
+    }
+
+    /**
+     * PostgreSQL 正式环境连接（2026-12-01）
+     * - 连接信息只读 DataSource（env），密码不落盘
+     * - 127 表已由 shell/migrate_sqlite_to_pgsql.php 全量建立 ⇒ 不跑 SQLite 的 migrate()
+     *   （migrate() 内 PRAGMA/AUTOINCREMENT/INSERT OR IGNORE 均为 SQLite 方言）
+     */
+    private static function pgPdo(): PDO
+    {
+        if (DataSource::pgPass() === '') {
+            throw new RuntimeException('[Database] XF_DB_DRIVER=pgsql 但 XF_PG_PASS 未设置（密码只走环境变量，禁止写死）');
+        }
+        error_log('[Database] 连接正式环境 ' . DataSource::label());
+        $pdo = new PDO(DataSource::pgDsn(), DataSource::pgUser(), DataSource::pgPass(), DataSource::options());
+        $pdo->exec("SET client_encoding = 'UTF8'");
+        self::$pdo = $pdo;
+        // 不调用 migrate()：pg 表结构以迁移脚本为准
         return self::$pdo;
     }
 
