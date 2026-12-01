@@ -2,6 +2,25 @@
 /* ---------------- 系统配置 API（可写：一切皆可配置） ---------------- */
 /* 🔒 F1 修复（掘其用 2026-09-16）：设计态闸类【无条件加载】—— 原仅在窄条件分支 require，致 /api/config/health、/api/upload/logo、/api/messaging/* 等端点 Fatal「Class "DesignAccess" not found」 */
 require_once __DIR__ . '/../core/DesignAccess.php';
+/* ---------------- 🔒 P0 热修（守如铁 · task-23 · 2026-12-01）：凭证类配置统一掩码 + 保存保护 ----------------
+   原实现：GET 只对 config/sso.php、config/engines.php 的 sso_secret/engine_secret 掩码，
+   其余 `Config::all()` 项（ai_llm_api_key 等）**原样下发** ⇒ 任何登录用户（含 developer/viewer）都能拿到真密钥。
+   本段提供两个 GET/POST 共用口径：
+     ① $secretMask  —— 掩码：>8 位 ⇒ 前 4 + `****` + 后 4；≤8 位 ⇒ 全 `****`；空 ⇒ ''；
+                       值以 sk-/rk-/pk- 开头时不回显前缀（否则 `sk-` 仍会出现在响应里）。
+     ② $isSecretCfg —— 判据：key 命中 /(key|secret|password|token)/i，或 category ∈ {ai, ai_engine, messaging}。
+   POST 侧同一判据用于"掩码值/空值不回写"，避免管理员一保存就把库内真密钥抹掉（见下方 POST 分支）。 */
+$secretMask = function ($s) {
+    if (!is_string($s)) { return $s ? '****' : ''; }
+    if ($s === '') { return ''; }
+    if (mb_strlen($s) <= 8) { return '****'; }
+    $head = preg_match('/^(sk|rk|pk)[-_]/i', $s) ? '****' : mb_substr($s, 0, 4);
+    return $head . '****' . mb_substr($s, -4);
+};
+$isSecretCfg = function (string $k, string $cat): bool {
+    return preg_match('/(key|secret|password|token)/i', $k) === 1
+        || in_array($cat, ['ai', 'ai_engine', 'messaging'], true);
+};
 /* 🔒 P2 · 设计/管理态写入强制闸 */
 if ($path === '/api/sysconfig' && $method === 'POST') { require_once __DIR__ . '/../core/DesignAccess.php'; DesignAccess::requireApi('系统配置'); }
 if ($path === '/api/sysconfig' && $method === 'GET') {
@@ -20,17 +39,19 @@ if ($path === '/api/sysconfig' && $method === 'GET') {
     ];
     $catalogs = [];
     foreach (($appCats[$app] ?? $appCats['config']) as $ck) { if (isset($catalogsAll[$ck])) { $catalogs[$ck] = $catalogsAll[$ck]; } }
-    // 密钥掩码展示
-    $mask = function ($s) { return is_string($s) && mb_strlen($s) > 8 ? mb_substr($s, 0, 4) . '****' . mb_substr($s, -4) : ($s ? '****' : ''); };
+    // 密钥掩码展示（与出口掩码同一口径：前 4 + **** + 后 4）
+    $mask = $secretMask;
     $ssoCfg = is_file(__DIR__ . '/../config/sso.php') ? (require __DIR__ . '/../config/sso.php') : [];
     $engCfg = is_file(__DIR__ . '/../config/engines.php') ? (require __DIR__ . '/../config/engines.php') : [];
     if (!isset($groups['security'])) { $groups['security'] = ['title' => ($catalogs['security'] ?? ''), 'items' => []]; }
-    $groups['security']['items'][] = ['key' => 'sso_secret', 'value' => $mask($ssoCfg['secret'] ?? ''), 'type' => 'string', 'label' => 'SSO 密钥（掩码）', 'options' => null];
-    $groups['security']['items'][] = ['key' => 'engine_secret', 'value' => $mask($engCfg['secret'] ?? ''), 'type' => 'string', 'label' => '引擎互访密钥（掩码）', 'options' => null];
+    $groups['security']['items'][] = ['key' => 'sso_secret', 'value' => $mask($ssoCfg['secret'] ?? ''), 'type' => 'string', 'label' => 'SSO 密钥（掩码）', 'options' => null, 'masked' => true];
+    $groups['security']['items'][] = ['key' => 'engine_secret', 'value' => $mask($engCfg['secret'] ?? ''), 'type' => 'string', 'label' => '引擎互访密钥（掩码）', 'options' => null, 'masked' => true];
     foreach ($all as $k => $c) {
-        $cat = $c['category'];
+        $cat = (string) $c['category'];
         if (!isset($groups[$cat])) { $groups[$cat] = ['title' => $catalogs[$cat] ?? $cat, 'items' => []]; }
-        $groups[$cat]['items'][] = ['key' => $k, 'value' => $c['value'], 'type' => $c['type'], 'label' => $c['label'], 'options' => $c['options']];
+        /* 🔒 P0 热修（task-23）：凭证类项统一掩码 + masked:true（与既有 sso_secret/engine_secret 口径一致） */
+        $sec = $isSecretCfg((string) $k, $cat);
+        $groups[$cat]['items'][] = ['key' => $k, 'value' => $sec ? $mask($c['value']) : $c['value'], 'type' => $c['type'], 'label' => $c['label'], 'options' => $c['options'], 'masked' => $sec];
     }
     // 🤖 AI 引擎配置组（统一配置：portal 一处管理 → 下发智味/策元）
     $groups['ai_engine'] = ['title' => ($catalogs['ai_engine'] ?? ''), 'items' => [
@@ -42,6 +63,14 @@ if ($path === '/api/sysconfig' && $method === 'GET') {
         ['key' => 'ai_engine_model_embedding', 'value' => Config::get('ai_engine_model_embedding', 'auto'), 'type' => 'string', 'label' => '向量模型（auto=智能路由）', 'options' => null],
         ['key' => 'ai_engine_sync', 'value' => '一键下发', 'type' => 'sync_placeholder', 'label' => '同步到智味/策元（规划中）', 'options' => null],
     ]];
+    /* 🔒 P0 热修（task-23）：ai_engine 组同口径掩码（该组是代码构造的，category 即 ai_engine）。
+       sync_placeholder 是按钮占位、无数据可泄，保持原样。 */
+    foreach ($groups['ai_engine']['items'] as &$aiIt) {
+        if (($aiIt['type'] ?? '') === 'sync_placeholder') { $aiIt['masked'] = false; continue; }
+        $aiIt['masked'] = $isSecretCfg((string) $aiIt['key'], 'ai_engine');
+        if ($aiIt['masked']) { $aiIt['value'] = $mask($aiIt['value']); }
+    }
+    unset($aiIt);
     // 🔌 chat2api 会话组（2026-08-18 弃用：官方 API 已切通，09-01 物理删除——不再创建组）
     // 📚 字典中心组（dict_meta 自增长字典）
     $dictGroups = [];
@@ -91,6 +120,14 @@ if ($path === '/api/sysconfig' && $method === 'POST') {
     $key = (string) ($_POST['key'] ?? '');
     $val = (string) ($_POST['value'] ?? '');
     if ($key === '') { json_out(['ok' => false, 'error' => ['code' => 'BAD', 'message' => '缺少 key']]); }
+    /* 🔒 P0 热修（task-23）：凭证类键的【掩码值 / 空值】不得回写。
+       Why：GET 起已统一掩码，前端输入框里就是 `****`；若照原样 Config::set ⇒ 管理员一保存就把库内真密钥抹成 `****`。
+       口径：同一 $isSecretCfg 判据；只有真值（非空且不含 `****`）才落库，否则返回 ok+skipped（前端提示"未变更"）。 */
+    $curCfg = Config::all();
+    $curCat = (string) ($curCfg[$key]['category'] ?? '');
+    if (($val === '' || strpos($val, '****') !== false) && $isSecretCfg($key, $curCat)) {
+        json_out(['ok' => true, 'skipped' => true, 'message' => '密钥未变更（掩码/空值不回写，已保留库内真值）']);
+    }
     Config::set($key, $val, $me['username']);
             // 统一配置下发：保存 ai_engine_* 后同步智味 /api/v1/ai-config
         if (str_starts_with($key, 'ai_engine_') && $key !== 'ai_engine_sync') {
@@ -105,7 +142,7 @@ if ($path === '/api/sysconfig' && $method === 'POST') {
                 'model_embedding' => Config::get('ai_engine_model_embedding', 'auto'),
             ];
             $body = json_encode($d, JSON_UNESCAPED_UNICODE);
-            $syncBase = $ENGINE_INTERNAL['zhiwei'] ?? '';
+            $syncBase = $ENGINE_INTERNAL['zhiwei'] ?? '';   /* 16 网段口径（回拉 Gitea baf1d27a）：地址统一走 engines/platforms，禁硬编码 */
             if ($syncBase === '') { json_out(['ok' => false, 'error' => '智味互访地址未配置']); }
             $ch = curl_init($syncBase . '/api/v1/ai-config');
             $h = ['Content-Type: application/json'];
