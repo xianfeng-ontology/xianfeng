@@ -195,6 +195,7 @@ class ModelRouter
         /** 用模型池中的模型直接对话（OpenAI 兼容） */
     public static function ask(array $m, array $messages, array $opts = []): ?string
     {
+        $__t1t0 = microtime(true);   /* 📊 T1 · 台账计时起点（不改原逻辑） */
         @ini_set('max_execution_time', '180');
         $url = rtrim((string) $m['base_url'], '/') . '/chat/completions';
         $payload = [
@@ -213,14 +214,19 @@ class ModelRouter
             CURLOPT_SSL_VERIFYPEER => false,
         ]);
         $resp = curl_exec($ch);
+        /* 📊 T1 · 台账用：HTTP 码 + cURL 错误（失败也要能说出原因） */
+        $__t1http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $__t1cerr = (string) curl_error($ch);
 
         $j = json_decode((string) $resp, true);
         $content = $j['choices'][0]['message']['content'] ?? null;
         if (is_string($content) && trim($content) !== '') {
             // 记录最近成功时间（降级排序依据：优先最近可用的模型）
             self::pdo()->prepare('UPDATE model_pool SET last_ok = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $m['id']]);
+            self::aiUsageLog($m, $messages, $opts, ['ok' => 1, 'http' => $__t1http, 'curl_err' => $__t1cerr, 'resp' => $j, 'latency_ms' => (int) round((microtime(true) - $__t1t0) * 1000)]);   /* 📊 T1 · 台账：成功 */
             return trim($content);
         }
+        self::aiUsageLog($m, $messages, $opts, ['ok' => 0, 'http' => $__t1http, 'curl_err' => $__t1cerr, 'resp' => $j, 'latency_ms' => (int) round((microtime(true) - $__t1t0) * 1000)]);   /* 📊 T1 · 台账：失败 */
         return null;
     }
 
@@ -502,11 +508,17 @@ class ModelRouter
     /** 逐个尝试候选模型直到成功（最近可用优先，坏模型自动跳过） */
     public static function askAny(string $mtype, array $messages, array $opts = [], string $tier = ''): ?array
     {
+        $tried = 0;   /* 📊 T1：候选计数（每次真实尝试已由 ask() 各记一行台账） */
         foreach (self::candidates($mtype, $tier) as $m) {
+            $tried++;
             $r = self::ask($m, $messages, $opts);
             if ($r !== null && trim($r) !== '') {
                 return ['model' => $m, 'content' => $r];
             }
+        }
+        if ($tried === 0) {
+            /* 📊 T1：一个候选都没有（模型池空/全禁用）也是真实失败，同样留痕 */
+            self::aiUsageLog([], $messages, $opts, ['ok' => 0, 'error_code' => 'NO_MODEL', 'latency_ms' => 0, 'mtype' => $mtype]);
         }
         return null;
     }
@@ -522,5 +534,276 @@ class ModelRouter
         if ($inputLen > 8000) { $score += 0.15; }
         if ($inputLen > 20000) { $score += 0.15; }
         return max(0, min(1, $score));
+    }
+
+    /* ==================================================================================
+     * 📊 T1 · AI 用量台账（2026-12-01 · 凝百川 · task-9「度量地基」）
+     * ----------------------------------------------------------------------------------
+     * 埋点为什么挂在这里：`ask()` 是**唯一出网口**（`askAny()` 亦逐个走 `ask()`），
+     *   一处即覆盖全部调用方；且**每次真实网络尝试各记一行** —— 降级重试 = 多行，
+     *   这才是真实油耗（不是"最终成功算一次"）。
+     * 三条铁律（不可破）：
+     *   ① 全程 try/catch + error_log —— **埋点失败绝不影响主流程**；
+     *   ② 只写 `ai_usage`，**不写任何业务表**；
+     *   ③ 100% prepared statement（落库语句零拼接）。
+     * 单价：不写死（B.10.2 一切皆可配置）。在 `sys_config` 配
+     *   `ai_price_<model>` = "输入单价,输出单价"（元 / 百万 token），或
+     *   `ai_price_map` = {"<model>":[in,out],"*":[in,out]}。
+     *   **未配置 ⇒ cost_est 记 NULL（不编数）**，summary 端如实报覆盖率。
+     * ================================================================================== */
+
+    private static bool $aiUsageReady = false;
+    private static int $aiUsageTry = 0;
+    private static array $aiCtx = [];
+    private static ?array $aiPriceCache = null;
+
+    /** 调用方主动补充上下文（可选·无副作用）：['agent_code'=>..,'scene'=>..,'user'=>..] */
+    public static function aiContext(array $ctx): void
+    {
+        foreach (['agent_code', 'scene', 'user'] as $k) {
+            if (isset($ctx[$k]) && trim((string) $ctx[$k]) !== '') {
+                self::$aiCtx[$k] = trim((string) $ctx[$k]);
+            }
+        }
+    }
+
+    /** 当前引擎名（按目录名推导 ⇒ 克隆到新引擎自动正确，不写死） */
+    private static function aiEngine(): string
+    {
+        return basename(dirname(__DIR__));
+    }
+
+    /** 建表兜底（幂等；每进程最多试 3 次；失败向上抛给 aiUsageLog 的 catch 记日志） */
+    private static function aiUsageEnsure(PDO $pdo): void
+    {
+        if (self::$aiUsageReady || self::$aiUsageTry >= 3) {
+            return;
+        }
+        self::$aiUsageTry++;
+        $pdo->exec('CREATE TABLE IF NOT EXISTS ai_usage (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+            engine        VARCHAR(16)  NOT NULL DEFAULT \'\',
+            agent_code    VARCHAR(64)  NOT NULL DEFAULT \'\',
+            model         VARCHAR(96)  NOT NULL DEFAULT \'\',
+            model_pool_id INTEGER      NOT NULL DEFAULT 0,
+            mtype         VARCHAR(16)  NOT NULL DEFAULT \'\',
+            scene         VARCHAR(64)  NOT NULL DEFAULT \'\',
+            route         VARCHAR(200) NOT NULL DEFAULT \'\',
+            user          VARCHAR(64)  NOT NULL DEFAULT \'\',
+            tokens_in     INTEGER,
+            tokens_out    INTEGER,
+            latency_ms    INTEGER      NOT NULL DEFAULT 0,
+            cost_est      REAL,
+            ok            INTEGER      NOT NULL DEFAULT 0,
+            error_code    VARCHAR(64)  NOT NULL DEFAULT \'\',
+            req_hash      VARCHAR(40)  NOT NULL DEFAULT \'\'
+        )');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage(created_at)');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_ai_usage_agent   ON ai_usage(agent_code)');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_ai_usage_model   ON ai_usage(model)');
+        self::$aiUsageReady = true;
+    }
+
+    /** 调用点 key：回溯到第一处非 ModelRouter.php 的帧 ⇒ "引擎内相对路径:行号" */
+    private static function aiCallSite(): string
+    {
+        try {
+            $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 12);
+            $selfFile = basename(__FILE__);
+            foreach ($bt as $f) {
+                $file = (string) ($f['file'] ?? '');
+                if ($file === '' || basename($file) === $selfFile) {
+                    continue;
+                }
+                $file = str_replace('\\', '/', $file);
+                $pos = strpos($file, '/WWW/');
+                $rel = ($pos === false) ? basename($file) : substr($file, $pos + 5);
+                return $rel . ':' . (int) ($f['line'] ?? 0);
+            }
+        } catch (Throwable $e) {
+            /* 回溯失败不影响台账 */
+        }
+        return '';
+    }
+
+    /** 场景 key：由调用点推导（/routes/ ⇒ api.x，/core/ ⇒ svc.x，其余 ⇒ page.x） */
+    private static function aiSceneFromRoute(string $route): string
+    {
+        try {
+            $p = (string) preg_replace('/:\d+$/', '', $route);
+            if ($p === '') {
+                return '';
+            }
+            $name = (string) preg_replace('/\.php$/i', '', basename($p));
+            if (strpos($p, '/routes/') !== false) {
+                return mb_substr('api.' . $name, 0, 64);
+            }
+            if (strpos($p, '/core/') !== false) {
+                return mb_substr('svc.' . $name, 0, 64);
+            }
+            if (strpos($p, '/shell/') !== false) {
+                return mb_substr('cli.' . $name, 0, 64);
+            }
+            return mb_substr('page.' . $name, 0, 64);
+        } catch (Throwable $e) {
+            return '';
+        }
+    }
+
+    /** 整数化（拿不到 ⇒ null，绝不默认 0 冒充） */
+    private static function aiIntOrNull($v): ?int
+    {
+        if (is_int($v)) {
+            return $v;
+        }
+        return is_numeric($v) ? (int) $v : null;
+    }
+
+    /** 单价表（sys_config 读一次·进程内缓存；读不到 ⇒ 空表 ⇒ cost_est 记 NULL） */
+    private static function aiPriceMap(): array
+    {
+        if (self::$aiPriceCache !== null) {
+            return self::$aiPriceCache;
+        }
+        self::$aiPriceCache = [];
+        try {
+            $st = self::pdo()->prepare("SELECT config_key, config_value FROM sys_config WHERE config_key = 'ai_price_map' OR config_key LIKE 'ai_price%'");
+            $st->execute();
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $k = (string) $row['config_key'];
+                $v = trim((string) $row['config_value']);
+                if ($k === 'ai_price_map') {
+                    $j = json_decode($v, true);
+                    if (is_array($j)) {
+                        foreach ($j as $mk => $pv) {
+                            $pr = self::aiParsePrice($pv);
+                            if ($pr !== null) {
+                                self::$aiPriceCache[(string) $mk] = $pr;
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if (strpos($k, 'ai_price_') === 0) {
+                    $pr = self::aiParsePrice($v);
+                    if ($pr !== null) {
+                        self::$aiPriceCache[substr($k, 9)] = $pr;
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            self::$aiPriceCache = [];
+        }
+        return self::$aiPriceCache;
+    }
+
+    /** "in,out" 或 [in,out] ⇒ [float,float]；非法 ⇒ null */
+    private static function aiParsePrice($v): ?array
+    {
+        $a = is_array($v) ? array_values($v) : preg_split('/\s*[,，|]\s*/u', (string) $v);
+        if (!is_array($a)) {
+            return null;
+        }
+        $in = (isset($a[0]) && is_numeric($a[0])) ? (float) $a[0] : null;
+        $out = (isset($a[1]) && is_numeric($a[1])) ? (float) $a[1] : null;
+        if ($in === null && $out === null) {
+            return null;
+        }
+        return [$in ?? 0.0, $out ?? 0.0];
+    }
+
+    /** 成本估算（元）：单价未配置或 token 拿不到 ⇒ null（不编数） */
+    private static function aiCostEst(string $model, ?int $tin, ?int $tout): ?float
+    {
+        if ($tin === null && $tout === null) {
+            return null;
+        }
+        $map = self::aiPriceMap();
+        if (!$map) {
+            return null;
+        }
+        $pr = $map[$model] ?? ($map['*'] ?? null);
+        if ($pr === null) {
+            return null;
+        }
+        $c = ((int) $tin) / 1000000 * (float) $pr[0] + ((int) $tout) / 1000000 * (float) $pr[1];
+        return round($c, 6);
+    }
+
+    /** 落一行台账 —— **永不抛**（埋点失败只记 error_log，绝不影响主流程）
+     *  $r 键：ok(bool) / http(int) / curl_err(string) / resp(array|null) / latency_ms(int) / error_code(可选) / mtype(可选) */
+    private static function aiUsageLog(array $m, array $messages, array $opts, array $r): void
+    {
+        try {
+            $model = (string) ($m['model'] ?? ($m['name'] ?? ''));
+            $poolId = (int) ($m['id'] ?? 0);
+            $mtype = (string) ($r['mtype'] ?? ($m['mtype'] ?? ''));
+
+            /* 上下文：aiContext() 显式设置 > $opts > 环境推导 */
+            $agent = (string) (self::$aiCtx['agent_code'] ?? ($opts['agent_code'] ?? ''));
+            $scene = (string) (self::$aiCtx['scene'] ?? ($opts['scene'] ?? ''));
+            $user = (string) (self::$aiCtx['user'] ?? ($opts['user'] ?? ''));
+            if ($user === '' && isset($_SESSION['portal_user']['username'])) {
+                $user = (string) $_SESSION['portal_user']['username'];
+            }
+            $route = self::aiCallSite();
+            if ($scene === '') {
+                $scene = self::aiSceneFromRoute($route);
+            }
+
+            /* token：只信上游 usage；拿不到就 NULL（不估算冒充） */
+            $tin = null;
+            $tout = null;
+            $u = (isset($r['resp']) && is_array($r['resp']) && isset($r['resp']['usage']) && is_array($r['resp']['usage'])) ? $r['resp']['usage'] : null;
+            if ($u !== null) {
+                $tin = self::aiIntOrNull($u['prompt_tokens'] ?? $u['input_tokens'] ?? $u['promptTokens'] ?? null);
+                $tout = self::aiIntOrNull($u['completion_tokens'] ?? $u['output_tokens'] ?? $u['completionTokens'] ?? null);
+                if ($tin === null && $tout === null) {
+                    /* 上游只给总数：记在 in 侧，out 留 NULL（不拆分造数） */
+                    $tin = self::aiIntOrNull($u['total_tokens'] ?? null);
+                }
+            }
+
+            $ok = (!empty($r['ok'])) ? 1 : 0;
+            $err = (string) ($r['error_code'] ?? '');
+            if ($err === '' && $ok === 0) {
+                $cerr = trim((string) ($r['curl_err'] ?? ''));
+                $http = (int) ($r['http'] ?? 0);
+                if ($cerr !== '') {
+                    $err = 'CURL:' . $cerr;
+                } elseif ($http > 0) {
+                    $err = 'HTTP:' . $http;
+                } else {
+                    $err = 'EMPTY_RESP';
+                }
+            }
+
+            /* 请求指纹：sha256(model + 全部消息正文) 前 40 位（不含 key / url / 用户身份） */
+            $src = $model;
+            foreach ((array) $messages as $msg) {
+                $src .= "\x1f" . (is_array($msg) ? (string) ($msg['content'] ?? '') : (string) $msg);
+            }
+            $reqHash = substr(hash('sha256', $src), 0, 40);
+
+            $lat = (int) ($r['latency_ms'] ?? 0);
+            if ($lat < 0) {
+                $lat = 0;
+            }
+
+            $pdo = self::pdo();
+            self::aiUsageEnsure($pdo);
+            $pdo->prepare('INSERT INTO ai_usage
+                (created_at, engine, agent_code, model, model_pool_id, mtype, scene, route, user,
+                 tokens_in, tokens_out, latency_ms, cost_est, ok, error_code, req_hash)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
+                date('Y-m-d H:i:s'), self::aiEngine(), mb_substr($agent, 0, 64), mb_substr($model, 0, 96), $poolId,
+                mb_substr($mtype, 0, 16), mb_substr($scene, 0, 64), mb_substr($route, 0, 200), mb_substr($user, 0, 64),
+                $tin, $tout, $lat, self::aiCostEst($model, $tin, $tout), $ok, mb_substr($err, 0, 64), $reqHash,
+            ]);
+        } catch (Throwable $e) {
+            /* 🔒 铁律①：埋点失败绝不影响主流程 —— 只记日志，异常就地咽掉 */
+            error_log('[ai_usage] 埋点失败（已忽略，不影响主流程）: ' . $e->getMessage());
+        }
     }
 }
