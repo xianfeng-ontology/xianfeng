@@ -135,10 +135,25 @@ echo "  ✔ " . number_format(filesize($zip) / 1024, 1) . " KB\n";
 
 /* ② 解压 */
 echo "[2/8] 解压 …\n";
-$zipObj = new ZipArchive();
-if ($zipObj->open($zip) !== true) { echo "  ❌ 无法打开 zip\n"; rm_tree($tmpRoot); exit(2); }
-$zipObj->extractTo($tmpRoot . '/x');
-$zipObj->close();
+@mkdir($tmpRoot . '/x', 0777, true);
+$extracted = false;
+if (class_exists('ZipArchive')) {
+    $zipObj = new ZipArchive();
+    if ($zipObj->open($zip) === true) { $zipObj->extractTo($tmpRoot . '/x'); $zipObj->close(); $extracted = true; }
+    else { echo "  ⚠ ZipArchive 无法打开归档，回退 tar\n"; }
+} else {
+    /* 实测：鲜锋服务器 PHP 无 zip 扩展 ⇒ 必须回退，否则整条部署链跑不动 */
+    echo "  ⚠ 本机 PHP 无 zip 扩展，回退 tar\n";
+}
+if (!$extracted) {
+    $tout = []; $tcode = 0;
+    exec('tar -xf ' . escapeshellarg($zip) . ' -C ' . escapeshellarg($tmpRoot . '/x') . ' 2>&1', $tout, $tcode);
+    if ($tcode !== 0) {
+        echo "  ❌ tar 解压失败: " . implode(' ', array_slice($tout, 0, 3)) . "\n";
+        rm_tree($tmpRoot); exit(2);
+    }
+    echo "  ✔ 已用 tar 解压\n";
+}
 $roots = glob($tmpRoot . '/x/*', GLOB_ONLYDIR);
 if (!$roots) { echo "  ❌ 解压后无目录\n"; rm_tree($tmpRoot); exit(2); }
 $srcRoot = str_replace('\\', '/', $roots[0]);
