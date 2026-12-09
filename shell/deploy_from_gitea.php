@@ -177,6 +177,21 @@ if (!$apply) {
     exit(0);
 }
 
+/* 🔒 覆盖护栏（2026-12-09 事故后新增）：
+   本工具把仓库当权威源，会用仓库版本替换本地。若目标目录是【开发目录】，
+   本地未入仓的改动会被静默覆盖（实测回退过 7 个含当日新工作的文件）。
+   故有 update 时必须显式 --allow-overwrite。 */
+$updates = array_filter($plan, fn($p) => $p['op'] === 'update');
+if ($updates && !isset($opts['allow-overwrite'])) {
+    echo "\n⛔ 计划含 " . count($updates) . " 个【覆盖】操作，未加 --allow-overwrite，已中止（未写盘）。\n";
+    echo "   覆盖 = 用仓库版本替换本地内容；本地若有未入仓改动会丢失。\n";
+    echo "   处理：① 先把本地改动入仓；或 ② 确认可丢后再加 --allow-overwrite。\n";
+    foreach (array_slice(array_keys($updates), 0, 10) as $r) { echo "     - {$r}\n"; }
+    if (count($updates) > 10) { echo "     … 其余 " . (count($updates) - 10) . " 个\n"; }
+    rm_tree($tmpRoot);
+    exit(2);
+}
+
 /* ④ 备份 */
 $stamp = date('Ymd-His');
 $bk = $webroot . '/../backup/deploy-' . $stamp . '-' . substr(sha1((string) microtime(true)), 0, 7);

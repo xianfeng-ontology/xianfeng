@@ -135,13 +135,17 @@ if ($doParity) {
             $onlySlFts = array_values(array_intersect($onlySl, $fts));
             $onlySl = array_values(array_diff($onlySl, $fts));   // 真正会导致 PG 缺表的
 
-            $colDiff = [];
+            $colDiff = [];      // PG 缺列 —— 阻塞（源有、目标无 ⇒ 切 PG 会报字段不存在）
+            $colExtra = [];     // PG 多列 —— 反向漂移，仅提示（不影响当前 sqlite 运行）
             foreach ($common as $t) {
                 $a = $sl->query("select name from pragma_table_info('" . str_replace("'", "''", $t) . "') order by 1")->fetchAll(PDO::FETCH_COLUMN);
                 $st = $pg->prepare("select column_name from information_schema.columns where table_schema='public' and table_name=? order by 1");
                 $st->execute([$t]);
                 $b = $st->fetchAll(PDO::FETCH_COLUMN);
-                if ($a != $b) { $colDiff[$t] = ['only_sqlite' => array_values(array_diff($a, $b)), 'only_pg' => array_values(array_diff($b, $a))]; }
+                $miss  = array_values(array_diff($a, $b));
+                $extra = array_values(array_diff($b, $a));
+                if ($miss)  { $colDiff[$t]  = $miss; }
+                if ($extra) { $colExtra[$t] = $extra; }
             }
 
             printf("  SQLite 表 %d / PG 表 %d / 共有 %d\n", count($slT), count($pgT), count($common));
@@ -151,9 +155,13 @@ if ($doParity) {
             foreach (array_slice($onlySlFts, 0, 8) as $t) { echo "     · {$t}\n"; }
             printf("  仅 PG（SQLite 书写源缺此表，属反向漂移，需回写 schema）: %d\n", count($onlyPg));
             foreach (array_slice($onlyPg, 0, 25) as $t) { echo "     + {$t}\n"; }
-            printf("  列集合不一致: %d\n", count($colDiff));
-            foreach (array_slice($colDiff, 0, 15, true) as $t => $d) {
-                echo "     ~ {$t}: only_sqlite=[" . implode(',', $d['only_sqlite']) . "] only_pg=[" . implode(',', $d['only_pg']) . "]\n";
+            printf("  PG 缺列（阻塞部署）: %d\n", count($colDiff));
+            foreach (array_slice($colDiff, 0, 15, true) as $t => $cols) {
+                echo "     ~ {$t}: missing_in_pg=[" . implode(',', $cols) . "]\n";
+            }
+            printf("  PG 多列（反向漂移，仅提示，不阻塞）: %d\n", count($colExtra));
+            foreach (array_slice($colExtra, 0, 10, true) as $t => $cols) {
+                echo "     + {$t}: only_pg=[" . implode(',', $cols) . "]\n";
             }
             if ($onlySl || $colDiff) { $exit = max($exit, 2); }
         } catch (Throwable $e) {
