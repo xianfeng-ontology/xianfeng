@@ -1,0 +1,12 @@
+{
+    "total": 128,
+    "detail": {
+        "AUTOINCREMENT": 30,
+        "INSERT_OR": 15,
+        "INSERT_OR_IGNORE_DDL": 8,
+        "PRAGMA": 19,
+        "datetime_now": 47,
+        "sqlite_master": 9
+    },
+    "at": "2026-12-08T14:55:08+08:00"
+}
