@@ -580,7 +580,27 @@ class ModelRouter
             return;
         }
         self::$aiUsageTry++;
-        $pdo->exec('CREATE TABLE IF NOT EXISTS ai_usage (
+        /* 🔴 PG 兼容（2026-12-08）：PG 无 AUTOINCREMENT/DATETIME；`user` 是保留字须加引号 */
+        $aiUsagePg = (strtolower((string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'pgsql');
+        $pdo->exec($aiUsagePg ? 'CREATE TABLE IF NOT EXISTS ai_usage (
+            id            BIGSERIAL PRIMARY KEY,
+            created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            engine        VARCHAR(16)  NOT NULL DEFAULT \'\',
+            agent_code    VARCHAR(64)  NOT NULL DEFAULT \'\',
+            model         VARCHAR(96)  NOT NULL DEFAULT \'\',
+            model_pool_id INTEGER      NOT NULL DEFAULT 0,
+            mtype         VARCHAR(16)  NOT NULL DEFAULT \'\',
+            scene         VARCHAR(64)  NOT NULL DEFAULT \'\',
+            route         VARCHAR(200) NOT NULL DEFAULT \'\',
+            "user"        VARCHAR(64)  NOT NULL DEFAULT \'\',
+            tokens_in     INTEGER,
+            tokens_out    INTEGER,
+            latency_ms    INTEGER      NOT NULL DEFAULT 0,
+            cost_est      DOUBLE PRECISION,
+            ok            SMALLINT     NOT NULL DEFAULT 0,
+            error_code    VARCHAR(64)  NOT NULL DEFAULT \'\',
+            req_hash      VARCHAR(40)  NOT NULL DEFAULT \'\'
+        )' : 'CREATE TABLE IF NOT EXISTS ai_usage (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
             created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
             engine        VARCHAR(16)  NOT NULL DEFAULT \'\',
@@ -793,8 +813,9 @@ class ModelRouter
 
             $pdo = self::pdo();
             self::aiUsageEnsure($pdo);
+            $aiUsageUserCol = (strtolower((string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'pgsql') ? '"user"' : 'user';
             $pdo->prepare('INSERT INTO ai_usage
-                (created_at, engine, agent_code, model, model_pool_id, mtype, scene, route, user,
+                (created_at, engine, agent_code, model, model_pool_id, mtype, scene, route, ' . $aiUsageUserCol . ',
                  tokens_in, tokens_out, latency_ms, cost_est, ok, error_code, req_hash)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
                 date('Y-m-d H:i:s'), self::aiEngine(), mb_substr($agent, 0, 64), mb_substr($model, 0, 96), $poolId,
