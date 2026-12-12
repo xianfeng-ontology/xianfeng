@@ -195,7 +195,11 @@ if ($path === '/api/ai/usage/summary' && $method === 'GET') {
     $pdo = Database::pdo();
     $has = false;
     try {
-        $chk = $pdo->prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='ai_usage'");
+        if (strtolower((string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'pgsql') {
+            $chk = $pdo->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='ai_usage'");
+        } else {
+            $chk = $pdo->prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='ai_usage'");
+        }
         $chk->execute();
         $has = (int) $chk->fetchColumn() > 0;
     } catch (Throwable $e) {
